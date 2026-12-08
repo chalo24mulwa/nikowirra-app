@@ -1,0 +1,122 @@
+import 'package:dio/dio.dart';
+import '../../core/api_client.dart';
+import '../../core/token_storage.dart';
+import 'auth_exception.dart';
+import 'session_user.dart';
+
+/// All calls here hit the shared WIRRA backend directly — see
+/// docs/api-contract.md for the exact request/response shapes.
+class AuthRepository {
+  AuthRepository._();
+  static final instance = AuthRepository._();
+
+  Dio get _dio => ApiClient.instance.dio;
+
+  Future<SessionUser> login({required String email, required String password}) async {
+    try {
+      final res = await _dio.post('/api/auth/mobile/login', data: {'email': email, 'password': password});
+      await TokenStorage.instance.save(
+        accessToken: res.data['accessToken'] as String,
+        refreshToken: res.data['refreshToken'] as String,
+      );
+      return SessionUser.fromJson(res.data['user'] as Map<String, dynamic>);
+    } on DioException catch (e) {
+      throw AuthException.fromDioError(e);
+    }
+  }
+
+  /// Returns the new account's userId (used to move on to the verify screen).
+  Future<String> register({
+    required String name,
+    required String email,
+    required String phone,
+    required String password,
+    required String role, // CUSTOMER | PROFESSIONAL
+  }) async {
+    try {
+      final res = await _dio.post('/api/auth/register', data: {
+        'name': name,
+        'email': email,
+        'phone': phone,
+        'password': password,
+        'role': role,
+        'accountKind': 'INDIVIDUAL',
+      });
+      return res.data['userId'] as String;
+    } on DioException catch (e) {
+      throw AuthException.fromDioError(e);
+    }
+  }
+
+  Future<SessionUser> verify({required String userId, String? emailCode, String? phoneCode}) async {
+    try {
+      final res = await _dio.post('/api/auth/mobile/verify', data: {
+        'userId': userId,
+        if (emailCode != null) 'emailCode': emailCode,
+        if (phoneCode != null) 'phoneCode': phoneCode,
+      });
+      await TokenStorage.instance.save(
+        accessToken: res.data['accessToken'] as String,
+        refreshToken: res.data['refreshToken'] as String,
+      );
+      return SessionUser.fromJson(res.data['user'] as Map<String, dynamic>);
+    } on DioException catch (e) {
+      throw AuthException.fromDioError(e);
+    }
+  }
+
+  Future<void> resendCode({required String userId, required String purpose}) async {
+    try {
+      await _dio.post('/api/auth/resend-code', data: {'userId': userId, 'purpose': purpose});
+    } on DioException catch (e) {
+      throw AuthException.fromDioError(e);
+    }
+  }
+
+  Future<void> forgotPassword({required String email}) async {
+    try {
+      await _dio.post('/api/auth/forgot-password', data: {'email': email});
+    } on DioException catch (e) {
+      throw AuthException.fromDioError(e);
+    }
+  }
+
+  Future<void> resetPassword({required String email, required String code, required String password}) async {
+    try {
+      await _dio.post('/api/auth/reset-password', data: {'email': email, 'code': code, 'password': password});
+    } on DioException catch (e) {
+      throw AuthException.fromDioError(e);
+    }
+  }
+
+  Future<SessionUser?> currentUser() async {
+    final token = await TokenStorage.instance.readAccessToken();
+    if (token == null) return null;
+    try {
+      final res = await _dio.get('/api/auth/me');
+      final userJson = res.data['user'] as Map<String, dynamic>?;
+      if (userJson == null) return null;
+      return SessionUser(
+        id: userJson['userId'] as String,
+        name: userJson['name'] as String,
+        email: userJson['email'] as String,
+        role: userJson['role'] as String,
+        accountKind: userJson['accountKind'] as String,
+      );
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> logout() async {
+    final refreshToken = await TokenStorage.instance.readRefreshToken();
+    if (refreshToken != null) {
+      try {
+        await _dio.post('/api/auth/mobile/logout', data: {'refreshToken': refreshToken});
+      } catch (_) {
+        // best-effort server-side revocation; clearing local tokens below is what actually logs the device out
+      }
+    }
+    await TokenStorage.instance.clear();
+  }
+}
