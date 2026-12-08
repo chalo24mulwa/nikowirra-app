@@ -30,6 +30,16 @@ cookie session; these are additive, not a replacement for it).
   Body: `{ idToken, role? }` (`idToken` from the platform Google Sign-In SDK; `role` only matters for brand-new accounts, defaults to `CUSTOMER`)
   200: `{ accessToken, refreshToken, expiresIn, user, requiresProfileCompletion }`
 
+- `POST /api/auth/mobile/verify`
+  Body: `{ userId, emailCode?, phoneCode? }`
+  200: `{ accessToken, refreshToken, expiresIn, user }` (issues tokens directly — no password needed, since the app only has `userId` + codes from the register step)
+
+- `POST /api/auth/register` (plain web endpoint, reused as-is — registration always goes through verification before any token is issued)
+  Body: `{ name, email, phone, password, role, accountKind, companyName?, county? }`
+  200: `{ requiresVerification: true, userId, email, phone, devEmailCode? }` (`devEmailCode` only appears outside production)
+
+- `POST /api/auth/resend-code`, `POST /api/auth/forgot-password`, `POST /api/auth/reset-password` — same shapes as the website's forms; see `src/lib/validators.ts`.
+
 Every other existing WIRRA API route accepts the same `accessToken` as an
 `Authorization: Bearer <accessToken>` header — no other route needed any
 change to support this (see `getSession()` in the WIRRA repo's
@@ -40,3 +50,37 @@ change to support this (see `getSession()` in the WIRRA repo's
 Access tokens expire after `expiresIn` seconds (15 minutes). Call
 `/api/auth/mobile/refresh` before then using the refresh token; store both
 tokens with `flutter_secure_storage`, never in plain preferences.
+
+## Phase 3 — core feature parity
+
+All of these are existing WIRRA routes, called with the bearer access token
+above; none of them needed any backend change.
+
+- `GET /api/categories` → `{ categories: [{ id, name, specializations }] }`
+
+### Customer
+
+- `POST /api/requests` — create a service request.
+  Body: `{ categoryId, description, county, town?, latitude?, longitude?, photoUrls?, budgetAmount?, budgetMethod? }`
+- `GET /api/requests` — the customer's own requests, each with `quotations[]` and `booking`.
+- `GET /api/quotations/pending-popups` — up to 5 unseen `PENDING` quotations (each call marks them seen); poll every 5s, matching the website's `QuotationPopupAlert`.
+- `POST /api/quotations/:id/accept`, `POST /api/quotations/:id/decline`
+
+### Professional
+
+- `GET /api/professionals/me/online`, `POST /api/professionals/me/online` — `{ isOnline }`
+- `GET /api/requests/nearby` — open/quoted requests in the professional's own category+county, each with a server-computed `distanceKm` when both sides have coordinates.
+- `POST /api/requests/:id/decline` — dismiss a nearby request (`RequestDismissal`, never shown again).
+- `POST /api/requests/:id/quotations` — submit a quote. Body: `{ amount, pricingMethod, estimatedCompletion?, message? }`
+- `GET /api/hiring-requests/invitations` — invitations sent to this professional.
+- `POST /api/hiring-requests/recipients/:recipientId/respond` — Body: `{ action: "ACCEPT" | "DECLINE" }`
+
+### Messaging (both roles)
+
+- `GET /api/messages` — thread list: `{ threads: [{ recipientId, jobTitle, otherParty, lastMessage, lastMessageAt, unread }] }`
+- `GET /api/hiring-requests/recipients/:recipientId/messages` — `{ jobTitle, messages: [...] }` (also marks the other party's messages read)
+- `POST /api/hiring-requests/recipients/:recipientId/messages` — Body: `{ body }`. Poll the GET every 8s while a conversation is open, matching the website.
+
+### Uploads
+
+- `POST /api/upload` — `multipart/form-data`, field name `file`, 8MB max, `image/jpeg|png|webp|gif` or `application/pdf`. Returns `{ url }`; pass `url` straight into `photoUrls` on `POST /api/requests`.
