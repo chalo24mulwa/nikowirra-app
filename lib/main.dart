@@ -8,6 +8,9 @@ import 'core/theme.dart';
 import 'features/auth/auth_controller.dart';
 import 'features/auth/login_screen.dart';
 import 'features/dashboard/role_router.dart';
+import 'features/update/models.dart';
+import 'features/update/update_banner.dart';
+import 'features/update/update_service.dart';
 import 'shared/widgets/branded_home.dart';
 
 void main() async {
@@ -59,11 +62,16 @@ class _RootGate extends StatefulWidget {
 }
 
 class _RootGateState extends State<_RootGate> {
+  AvailableUpdate? _update;
+
   @override
   void initState() {
     super.initState();
     AuthController.instance.addListener(_onAuthChanged);
     AuthController.instance.bootstrap();
+    UpdateService.instance.checkForUpdate().then((update) {
+      if (mounted && update != null) setState(() => _update = update);
+    });
   }
 
   @override
@@ -79,13 +87,21 @@ class _RootGateState extends State<_RootGate> {
   @override
   Widget build(BuildContext context) {
     final auth = AuthController.instance;
-    switch (auth.status) {
-      case AuthStatus.checking:
-        return const BrandedHome();
-      case AuthStatus.unauthenticated:
-        return const LoginScreen();
-      case AuthStatus.authenticated:
-        return RoleRouter(user: auth.user!);
-    }
+    final Widget content = switch (auth.status) {
+      AuthStatus.checking => const BrandedHome(),
+      AuthStatus.unauthenticated => const LoginScreen(),
+      AuthStatus.authenticated => RoleRouter(user: auth.user!),
+    };
+
+    if (_update == null) return content;
+    return Stack(
+      children: [
+        content,
+        Align(
+          alignment: Alignment.topCenter,
+          child: UpdateBanner(update: _update!, onDismiss: () => setState(() => _update = null)),
+        ),
+      ],
+    );
   }
 }
