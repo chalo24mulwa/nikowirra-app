@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../shared/widgets/load_error_view.dart';
 import 'conversation_screen.dart';
 import 'messaging_repository.dart';
 import 'models.dart';
@@ -13,6 +14,7 @@ class MessagesScreen extends StatefulWidget {
 class MessagesScreenState extends State<MessagesScreen> {
   List<MessageThread> _threads = [];
   bool _loading = true;
+  bool _loadError = false;
 
   @override
   void initState() {
@@ -21,6 +23,7 @@ class MessagesScreenState extends State<MessagesScreen> {
   }
 
   Future<void> refresh() async {
+    setState(() => _loadError = false);
     try {
       final threads = await MessagingRepository.instance.threads();
       if (!mounted) return;
@@ -29,13 +32,17 @@ class MessagesScreenState extends State<MessagesScreen> {
         _loading = false;
       });
     } catch (_) {
-      if (mounted) setState(() => _loading = false);
+      if (mounted) setState(() {
+        _loading = false;
+        _loadError = true;
+      });
     }
   }
 
   @override
   Widget build(BuildContext context) {
     if (_loading) return const Center(child: CircularProgressIndicator());
+    if (_loadError) return LoadErrorView(onRetry: refresh);
     if (_threads.isEmpty) {
       return RefreshIndicator(
         onRefresh: refresh,

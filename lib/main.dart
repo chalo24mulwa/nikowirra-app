@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'core/theme.dart';
@@ -8,12 +11,28 @@ import 'features/dashboard/role_router.dart';
 import 'shared/widgets/branded_home.dart';
 
 void main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-  // Firebase (push notifications) is Android-only for now — see PushService.
-  if (defaultTargetPlatform == TargetPlatform.android) {
-    await Firebase.initializeApp();
-  }
-  runApp(const NikoWirraApp());
+  runZonedGuarded(() async {
+    WidgetsFlutterBinding.ensureInitialized();
+    // Firebase (push notifications, crash reporting) is Android-only for
+    // now — Crashlytics has no Windows support, and FCM has no mature
+    // Win32 path either. See PushService.
+    if (defaultTargetPlatform == TargetPlatform.android) {
+      await Firebase.initializeApp();
+      FlutterError.onError = FirebaseCrashlytics.instance.recordFlutterFatalError;
+      PlatformDispatcher.instance.onError = (error, stack) {
+        FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
+        return true;
+      };
+    }
+    runApp(const NikoWirraApp());
+  }, (error, stack) {
+    // Catches anything outside the Flutter framework's own error zone (e.g.
+    // an unawaited Future) so it can't silently take the app down; already
+    // forwarded to Crashlytics above when available.
+    if (defaultTargetPlatform != TargetPlatform.android) {
+      debugPrint('Unhandled error: $error\n$stack');
+    }
+  });
 }
 
 class NikoWirraApp extends StatelessWidget {

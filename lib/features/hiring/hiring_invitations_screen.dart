@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import '../../core/api_exception.dart';
+import '../../shared/widgets/load_error_view.dart';
 import 'hiring_repository.dart';
 import 'models.dart';
 
@@ -14,6 +15,7 @@ class HiringInvitationsScreen extends StatefulWidget {
 class HiringInvitationsScreenState extends State<HiringInvitationsScreen> {
   List<HiringInvitation> _invitations = [];
   bool _loading = true;
+  bool _loadError = false;
 
   @override
   void initState() {
@@ -22,6 +24,7 @@ class HiringInvitationsScreenState extends State<HiringInvitationsScreen> {
   }
 
   Future<void> refresh() async {
+    setState(() => _loadError = false);
     try {
       final invitations = await HiringRepository.instance.invitations();
       if (!mounted) return;
@@ -30,7 +33,10 @@ class HiringInvitationsScreenState extends State<HiringInvitationsScreen> {
         _loading = false;
       });
     } catch (_) {
-      if (mounted) setState(() => _loading = false);
+      if (mounted) setState(() {
+        _loading = false;
+        _loadError = true;
+      });
     }
   }
 
@@ -47,6 +53,7 @@ class HiringInvitationsScreenState extends State<HiringInvitationsScreen> {
   @override
   Widget build(BuildContext context) {
     if (_loading) return const Center(child: CircularProgressIndicator());
+    if (_loadError) return LoadErrorView(onRetry: refresh);
     if (_invitations.isEmpty) {
       return RefreshIndicator(
         onRefresh: refresh,

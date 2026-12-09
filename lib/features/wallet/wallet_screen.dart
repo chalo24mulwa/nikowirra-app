@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import '../../core/api_exception.dart';
 import '../../core/theme.dart';
+import '../../shared/widgets/load_error_view.dart';
 import 'models.dart';
 import 'wallet_repository.dart';
 
@@ -29,6 +30,7 @@ class _WalletScreenState extends State<WalletScreen> {
 
   WalletSummary? _summary;
   bool _loading = true;
+  bool _loadError = false;
   bool _funding = false;
   String? _status;
   String? _error;
@@ -40,6 +42,7 @@ class _WalletScreenState extends State<WalletScreen> {
   }
 
   Future<void> _refresh() async {
+    setState(() => _loadError = false);
     try {
       final summary = await WalletRepository.instance.summary();
       if (!mounted) return;
@@ -48,7 +51,10 @@ class _WalletScreenState extends State<WalletScreen> {
         _loading = false;
       });
     } catch (_) {
-      if (mounted) setState(() => _loading = false);
+      if (mounted) setState(() {
+        _loading = false;
+        _loadError = true;
+      });
     }
   }
 
@@ -101,6 +107,7 @@ class _WalletScreenState extends State<WalletScreen> {
   @override
   Widget build(BuildContext context) {
     if (_loading) return const Center(child: CircularProgressIndicator());
+    if (_loadError) return LoadErrorView(onRetry: _refresh);
 
     final balance = _summary?.balance ?? 0;
     final totalSpent = _summary?.totalSpent ?? 0;

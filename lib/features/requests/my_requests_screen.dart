@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../shared/widgets/load_error_view.dart';
 import 'models.dart';
 import 'requests_repository.dart';
 
@@ -12,6 +13,7 @@ class MyRequestsScreen extends StatefulWidget {
 class MyRequestsScreenState extends State<MyRequestsScreen> {
   List<ServiceRequest> _requests = [];
   bool _loading = true;
+  bool _loadError = false;
 
   @override
   void initState() {
@@ -20,6 +22,7 @@ class MyRequestsScreenState extends State<MyRequestsScreen> {
   }
 
   Future<void> refresh() async {
+    setState(() => _loadError = false);
     try {
       final requests = await RequestsRepository.instance.myRequests();
       if (!mounted) return;
@@ -28,7 +31,10 @@ class MyRequestsScreenState extends State<MyRequestsScreen> {
         _loading = false;
       });
     } catch (_) {
-      if (mounted) setState(() => _loading = false);
+      if (mounted) setState(() {
+        _loading = false;
+        _loadError = true;
+      });
     }
   }
 
@@ -49,6 +55,7 @@ class MyRequestsScreenState extends State<MyRequestsScreen> {
   @override
   Widget build(BuildContext context) {
     if (_loading) return const Center(child: CircularProgressIndicator());
+    if (_loadError) return LoadErrorView(onRetry: refresh);
     if (_requests.isEmpty) {
       return RefreshIndicator(
         onRefresh: refresh,

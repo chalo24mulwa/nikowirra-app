@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import '../../core/api_exception.dart';
+import '../../shared/widgets/load_error_view.dart';
 import 'models.dart';
 import 'requests_repository.dart';
 
@@ -15,6 +16,7 @@ class NearbyRequestsScreen extends StatefulWidget {
 class NearbyRequestsScreenState extends State<NearbyRequestsScreen> {
   List<ServiceRequest> _requests = [];
   bool _loading = true;
+  bool _loadError = false;
   Position? _myPosition;
 
   @override
@@ -48,6 +50,7 @@ class NearbyRequestsScreenState extends State<NearbyRequestsScreen> {
   }
 
   Future<void> refresh() async {
+    setState(() => _loadError = false);
     await _tryLocatePosition();
     try {
       final requests = await RequestsRepository.instance.nearbyRequests();
@@ -62,7 +65,10 @@ class NearbyRequestsScreenState extends State<NearbyRequestsScreen> {
         _loading = false;
       });
     } catch (_) {
-      if (mounted) setState(() => _loading = false);
+      if (mounted) setState(() {
+        _loading = false;
+        _loadError = true;
+      });
     }
   }
 
@@ -96,6 +102,7 @@ class NearbyRequestsScreenState extends State<NearbyRequestsScreen> {
   @override
   Widget build(BuildContext context) {
     if (_loading) return const Center(child: CircularProgressIndicator());
+    if (_loadError) return LoadErrorView(onRetry: refresh);
     if (_requests.isEmpty) {
       return RefreshIndicator(
         onRefresh: refresh,

@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import '../../core/api_client.dart';
 import '../notifications/push_service.dart';
 import 'auth_repository.dart';
 import 'session_user.dart';
@@ -8,7 +9,9 @@ enum AuthStatus { checking, authenticated, unauthenticated }
 /// App-wide session state. Call [bootstrap] once at startup to silently
 /// restore a session from the stored refresh token, if any.
 class AuthController extends ChangeNotifier {
-  AuthController._();
+  AuthController._() {
+    ApiClient.instance.onSessionExpired = _onSessionExpired;
+  }
   static final instance = AuthController._();
 
   AuthStatus status = AuthStatus.checking;
@@ -22,6 +25,16 @@ class AuthController extends ChangeNotifier {
     if (restored != null) {
       PushService.instance.registerForCurrentUser();
     }
+  }
+
+  /// Called when the backend rejects our refresh token (expired/revoked
+  /// session). Unlike [logout], there's no valid token left to call the
+  /// logout endpoint with, so this only clears local state.
+  void _onSessionExpired() {
+    if (status != AuthStatus.authenticated) return;
+    user = null;
+    status = AuthStatus.unauthenticated;
+    notifyListeners();
   }
 
   void setAuthenticated(SessionUser sessionUser) {

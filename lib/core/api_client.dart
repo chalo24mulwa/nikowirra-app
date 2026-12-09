@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'constants.dart';
 import 'token_storage.dart';
 
@@ -8,6 +9,11 @@ import 'token_storage.dart';
 /// /api/auth/mobile/*. A 401 that isn't from the refresh call itself
 /// triggers exactly one silent refresh-and-retry before giving up.
 class ApiClient {
+  /// Set by AuthController at startup; called when the refresh token itself
+  /// is rejected, so the app can bounce back to the login screen instead of
+  /// every screen just failing silently forever.
+  VoidCallback? onSessionExpired;
+
   ApiClient._() {
     _dio = Dio(BaseOptions(baseUrl: kApiBaseUrl, connectTimeout: const Duration(seconds: 15)));
     _dio.interceptors.add(
@@ -43,9 +49,22 @@ class ApiClient {
 
   Dio get dio => _dio;
 
-  Future<bool> _tryRefresh() async {
+  // The refresh token is one-time-use (rotated server-side on every call), so
+  // concurrent 401s must share a single in-flight refresh instead of each
+  // racing to redeem it — the loser would otherwise see its refresh rejected
+  // and wrongly force a logout.
+  Future<bool>? _refreshing;
+
+  Future<bool> _tryRefresh() {
+    return _refreshing ??= _doRefresh().whenComplete(() => _refreshing = null);
+  }
+
+  Future<bool> _doRefresh() async {
     final refreshToken = await TokenStorage.instance.readRefreshToken();
-    if (refreshToken == null) return false;
+    if (refreshToken == null) {
+      onSessionExpired?.call();
+      return false;
+    }
     try {
       final plain = Dio(BaseOptions(baseUrl: kApiBaseUrl));
       final res = await plain.post('/api/auth/mobile/refresh', data: {'refreshToken': refreshToken});
@@ -56,6 +75,7 @@ class ApiClient {
       return true;
     } catch (_) {
       await TokenStorage.instance.clear();
+      onSessionExpired?.call();
       return false;
     }
   }
