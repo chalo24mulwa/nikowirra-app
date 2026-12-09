@@ -65,6 +65,7 @@ class _LoginScreenState extends State<LoginScreen> {
             TextFormField(
               controller: _email,
               keyboardType: TextInputType.emailAddress,
+              textInputAction: TextInputAction.next,
               decoration: const InputDecoration(labelText: 'Email'),
               validator: (v) => (v == null || !v.contains('@')) ? 'Enter a valid email' : null,
             ),
@@ -72,6 +73,8 @@ class _LoginScreenState extends State<LoginScreen> {
             TextFormField(
               controller: _password,
               obscureText: true,
+              textInputAction: TextInputAction.done,
+              onFieldSubmitted: (_) => _loading ? null : _submit(),
               decoration: const InputDecoration(labelText: 'Password'),
               validator: (v) => (v == null || v.isEmpty) ? 'Enter your password' : null,
             ),

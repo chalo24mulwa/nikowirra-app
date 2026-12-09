@@ -73,6 +73,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
             const SizedBox(height: 16),
             TextFormField(
               controller: _name,
+              textInputAction: TextInputAction.next,
               decoration: const InputDecoration(labelText: 'Full name'),
               validator: (v) => (v == null || v.trim().length < 2) ? 'Name is too short' : null,
             ),
@@ -80,6 +81,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
             TextFormField(
               controller: _email,
               keyboardType: TextInputType.emailAddress,
+              textInputAction: TextInputAction.next,
               decoration: const InputDecoration(labelText: 'Email'),
               validator: (v) => (v == null || !v.contains('@')) ? 'Enter a valid email' : null,
             ),
@@ -87,6 +89,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
             TextFormField(
               controller: _phone,
               keyboardType: TextInputType.phone,
+              textInputAction: TextInputAction.next,
               decoration: const InputDecoration(labelText: 'Phone (07xx xxx xxx)'),
               validator: (v) => (v == null || v.trim().length < 7) ? 'Enter a valid phone number' : null,
             ),
@@ -94,6 +97,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
             TextFormField(
               controller: _password,
               obscureText: true,
+              textInputAction: TextInputAction.done,
+              onFieldSubmitted: (_) => _loading ? null : _submit(),
               decoration: const InputDecoration(labelText: 'Password'),
               validator: (v) => (v == null || v.length < 6) ? 'At least 6 characters' : null,
             ),

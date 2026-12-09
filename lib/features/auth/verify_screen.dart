@@ -77,6 +77,8 @@ class _VerifyScreenState extends State<VerifyScreen> {
             controller: _code,
             keyboardType: TextInputType.number,
             maxLength: 6,
+            textInputAction: TextInputAction.done,
+            onSubmitted: (_) => _loading ? null : _submit(),
             decoration: const InputDecoration(labelText: 'Verification code'),
           ),
           if (_error != null) Text(_error!, style: const TextStyle(color: Colors.red)),

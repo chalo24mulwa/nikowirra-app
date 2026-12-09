@@ -147,12 +147,15 @@ class _WalletScreenState extends State<WalletScreen> {
                   TextField(
                     controller: _amountController,
                     keyboardType: TextInputType.number,
+                    textInputAction: TextInputAction.next,
                     decoration: const InputDecoration(labelText: 'Amount (KSh)'),
                   ),
                   const SizedBox(height: 12),
                   TextField(
                     controller: _phoneController,
                     keyboardType: TextInputType.phone,
+                    textInputAction: TextInputAction.done,
+                    onSubmitted: (_) => _funding ? null : _fund(),
                     decoration: const InputDecoration(labelText: 'M-Pesa phone number', hintText: '07xx xxx xxx'),
                   ),
                   if (_status != null) ...[

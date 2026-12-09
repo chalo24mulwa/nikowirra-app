@@ -52,11 +52,29 @@ dev_dependencies:
   # rules and activating additional ones.
   flutter_lints: ^6.0.0
   flutter_launcher_icons: ^0.14.4
+  msix: ^3.18.0
 
 flutter_launcher_icons:
   android: true
   image_path: "assets/icon-1024.png"
   min_sdk_android: 21
+
+# Windows packaging (Phase 6). Sideload-only for now — this is NOT a Store
+# submission, so a self-signed test certificate is fine: `dart run
+# msix:create` generates one automatically if msix_certificate_path is
+# unset. Whoever installs the MSIX on another machine must first trust that
+# certificate (see docs/windows-packaging.md), since it isn't signed by a
+# public CA or the Microsoft Store.
+msix_config:
+  display_name: NikoWirra
+  publisher_display_name: NikoWirra
+  # Must match the signing certificate's Subject exactly (see docs/windows-packaging.md).
+  # This is the bundled msix-package test certificate's subject, not a NikoWirra-specific one.
+  publisher: CN=Msix Testing, O=Msix Testing Corporation, S=Some-State, C=US
+  identity_name: ke.co.wirra.nikowirra
+  msix_version: 1.0.0.0
+  logo_path: assets/icon-1024.png
+  capabilities: internetClient
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec

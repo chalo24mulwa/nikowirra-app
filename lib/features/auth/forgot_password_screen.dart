@@ -87,6 +87,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
             controller: _email,
             enabled: !_codeSent,
             keyboardType: TextInputType.emailAddress,
+            textInputAction: TextInputAction.done,
+            onSubmitted: _codeSent ? null : (_) => _loading ? null : _sendCode(),
             decoration: const InputDecoration(labelText: 'Email'),
           ),
           if (_codeSent) ...[
@@ -95,11 +97,14 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
               controller: _code,
               keyboardType: TextInputType.number,
               maxLength: 6,
+              textInputAction: TextInputAction.next,
               decoration: const InputDecoration(labelText: 'Reset code'),
             ),
             TextField(
               controller: _newPassword,
               obscureText: true,
+              textInputAction: TextInputAction.done,
+              onSubmitted: (_) => _loading ? null : _resetPassword(),
               decoration: const InputDecoration(labelText: 'New password'),
             ),
           ],

@@ -37,7 +37,22 @@ class DashboardScaffold extends StatelessWidget {
         ],
         bottom: bottom,
       ),
-      body: body,
+      // On a wide desktop window, phone-shaped lists/cards stretched
+      // edge-to-edge look broken, so content is centered with a sane max
+      // width past the "tablet" breakpoint. Narrower windows (and Android)
+      // are unaffected — this only ever adds margins, never shrinks content.
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          if (constraints.maxWidth <= 820) return body;
+          return Align(
+            alignment: Alignment.topCenter,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 820),
+              child: body,
+            ),
+          );
+        },
+      ),
       floatingActionButton: floatingActionButton,
     );
     if (tabCount > 0) {
