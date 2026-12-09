@@ -43,6 +43,13 @@ dependencies:
   firebase_crashlytics: ^6.1.0
   package_info_plus: ^10.2.2
   url_launcher: ^6.3.3
+  # Upper-bounded below 9.0 deliberately: 9.0+ depends on package:material_ui,
+  # which defines its own TextTheme/ThemeData distinct from
+  # package:flutter/material.dart (used everywhere else in this app),
+  # causing "argument_type_not_assignable" errors wherever a GoogleFonts
+  # TextTheme is passed into ThemeData.textTheme. Geist needs >=7.0.0.
+  google_fonts: ">=7.0.0 <9.0.0"
+  lucide_icons_flutter: ^4.0.5
 
 dev_dependencies:
   flutter_test:

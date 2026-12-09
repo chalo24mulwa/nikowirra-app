@@ -2,9 +2,8 @@ import 'package:flutter/material.dart';
 import '../../shared/widgets/dashboard_scaffold.dart';
 import '../auth/session_user.dart';
 
-/// Fallback shell for roles the app doesn't have a dedicated dashboard for
-/// yet (AFFILIATE), and a clear message for ADMIN, which is intentionally
-/// web-only.
+/// Fallback shell for ADMIN, which is intentionally web-only — every other
+/// role (CUSTOMER/PROFESSIONAL/AFFILIATE) has its own dedicated dashboard.
 class GenericDashboardScreen extends StatelessWidget {
   final SessionUser user;
   const GenericDashboardScreen({super.key, required this.user});

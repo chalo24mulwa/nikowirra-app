@@ -1,17 +1,27 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import '../../shared/widgets/dashboard_scaffold.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import '../../shared/widgets/wirra_dashboard_shell.dart';
+import '../../shared/widgets/wirra_nav_item.dart';
+import '../affiliate/affiliate_screen.dart';
+import '../agency/agency_profile_screen.dart';
 import '../auth/session_user.dart';
+import '../locations/locations_screen.dart';
 import '../messaging/messages_screen.dart';
 import '../requests/create_request_screen.dart';
 import '../requests/models.dart';
 import '../requests/my_requests_screen.dart';
 import '../requests/requests_repository.dart';
+import '../search/find_professionals_screen.dart';
+import '../services/services_screen.dart';
+import '../settings/settings_screen.dart';
 import '../wallet/wallet_screen.dart';
 
 /// Polls for newly-arrived quotations every 5s, matching the website's own
 /// QuotationPopupAlert component, and shows the same accept/decline popup.
+/// Nav items mirror the website's customerLinks in
+/// src/app/dashboard/layout.tsx.
 class CustomerDashboardScreen extends StatefulWidget {
   final SessionUser user;
   const CustomerDashboardScreen({super.key, required this.user});
@@ -76,7 +86,7 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
     } catch (_) {}
   }
 
-  Future<void> _createRequest() async {
+  Future<void> _createRequest(BuildContext context) async {
     final created = await Navigator.of(context).push<bool>(
       MaterialPageRoute(builder: (_) => const CreateRequestScreen()),
     );
@@ -87,28 +97,31 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return DashboardScaffold(
-      title: 'Hi, ${widget.user.name.split(' ').first}',
-      tabCount: 3,
-      bottom: const TabBar(
-        tabs: [
-          Tab(text: 'My Requests'),
-          Tab(text: 'Messages'),
-          Tab(text: 'Wallet'),
-        ],
+    final isCompany = widget.user.accountKind == 'COMPANY';
+    final items = <WirraNavItem>[
+      WirraNavItem(
+        label: 'My Requests',
+        icon: LucideIcons.clipboardList,
+        builder: (context) => Scaffold(
+          body: MyRequestsScreen(key: _myRequestsKey),
+          floatingActionButton: FloatingActionButton(
+            onPressed: () => _createRequest(context),
+            tooltip: 'New service request',
+            child: const Icon(Icons.add),
+          ),
+        ),
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: _createRequest,
-        tooltip: 'New service request',
-        child: const Icon(Icons.add),
-      ),
-      body: TabBarView(
-        children: [
-          MyRequestsScreen(key: _myRequestsKey),
-          const MessagesScreen(),
-          const WalletScreen(),
-        ],
-      ),
-    );
+      WirraNavItem(label: 'Find Professionals', icon: LucideIcons.search, builder: (_) => const FindProfessionalsScreen()),
+      WirraNavItem(label: 'Browse Services', icon: LucideIcons.briefcase, builder: (_) => const ServicesScreen()),
+      WirraNavItem(label: 'Browse Locations', icon: LucideIcons.mapPin, builder: (_) => const LocationsScreen()),
+      WirraNavItem(label: 'Messages', icon: LucideIcons.messageCircle, builder: (_) => const MessagesScreen()),
+      WirraNavItem(label: 'WIRRA Coins Wallet', icon: LucideIcons.wallet, builder: (_) => const WalletScreen()),
+      WirraNavItem(label: 'Affiliate', icon: LucideIcons.megaphone, builder: (_) => const AffiliateScreen()),
+      if (isCompany)
+        WirraNavItem(label: 'Company Profile', icon: LucideIcons.building2, builder: (_) => const AgencyProfileScreen()),
+      WirraNavItem(label: 'Account Settings', icon: LucideIcons.settings, builder: (_) => const SettingsScreen()),
+    ];
+
+    return WirraDashboardShell(userName: widget.user.name, roleLabel: 'Customer', items: items);
   }
 }

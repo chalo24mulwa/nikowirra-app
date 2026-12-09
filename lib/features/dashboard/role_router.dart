@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../auth/session_user.dart';
+import 'affiliate_dashboard_screen.dart';
 import 'customer_dashboard_screen.dart';
 import 'generic_dashboard_screen.dart';
 import 'professional_dashboard_screen.dart';
@@ -16,6 +17,8 @@ class RoleRouter extends StatelessWidget {
         return CustomerDashboardScreen(user: user);
       case 'PROFESSIONAL':
         return ProfessionalDashboardScreen(user: user);
+      case 'AFFILIATE':
+        return AffiliateDashboardScreen(user: user);
       default:
         return GenericDashboardScreen(user: user);
     }

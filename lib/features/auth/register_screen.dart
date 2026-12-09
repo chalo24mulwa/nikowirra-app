@@ -17,7 +17,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _email = TextEditingController();
   final _phone = TextEditingController();
   final _password = TextEditingController();
+  final _companyName = TextEditingController();
   String _role = 'CUSTOMER';
+  String _accountKind = 'INDIVIDUAL';
   bool _loading = false;
   String? _error;
 
@@ -27,6 +29,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     _email.dispose();
     _phone.dispose();
     _password.dispose();
+    _companyName.dispose();
     super.dispose();
   }
 
@@ -43,6 +46,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
         phone: _phone.text.trim(),
         password: _password.text,
         role: _role,
+        accountKind: _accountKind,
+        companyName: _accountKind == 'COMPANY' ? _companyName.text.trim() : null,
       );
       if (!mounted) return;
       Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => VerifyScreen(userId: userId)));
@@ -70,6 +75,25 @@ class _RegisterScreenState extends State<RegisterScreen> {
               selected: {_role},
               onSelectionChanged: (s) => setState(() => _role = s.first),
             ),
+            const SizedBox(height: 12),
+            SegmentedButton<String>(
+              segments: const [
+                ButtonSegment(value: 'INDIVIDUAL', label: Text('Individual')),
+                ButtonSegment(value: 'COMPANY', label: Text('Company')),
+              ],
+              selected: {_accountKind},
+              onSelectionChanged: (s) => setState(() => _accountKind = s.first),
+            ),
+            if (_accountKind == 'COMPANY') ...[
+              const SizedBox(height: 16),
+              TextFormField(
+                controller: _companyName,
+                textInputAction: TextInputAction.next,
+                decoration: const InputDecoration(labelText: 'Company name'),
+                validator: (v) =>
+                    (_accountKind == 'COMPANY' && (v == null || v.trim().length < 2)) ? 'Enter a valid company name' : null,
+              ),
+            ],
             const SizedBox(height: 16),
             TextFormField(
               controller: _name,

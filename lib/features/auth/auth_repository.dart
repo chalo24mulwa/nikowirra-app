@@ -32,6 +32,8 @@ class AuthRepository {
     required String phone,
     required String password,
     required String role, // CUSTOMER | PROFESSIONAL
+    String accountKind = 'INDIVIDUAL', // INDIVIDUAL | COMPANY
+    String? companyName, // required by the backend when accountKind is COMPANY
   }) async {
     try {
       final res = await _dio.post('/api/auth/register', data: {
@@ -40,7 +42,8 @@ class AuthRepository {
         'phone': phone,
         'password': password,
         'role': role,
-        'accountKind': 'INDIVIDUAL',
+        'accountKind': accountKind,
+        if (companyName != null && companyName.isNotEmpty) 'companyName': companyName,
       });
       return res.data['userId'] as String;
     } on DioException catch (e) {
