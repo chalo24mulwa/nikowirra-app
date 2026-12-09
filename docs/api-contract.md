@@ -91,3 +91,11 @@ above; none of them needed any backend change.
 - `DELETE /api/notifications/device-token` — Body: `{ token }`. Called on logout so the signed-out device stops getting pushed to.
 
 Every existing `notify()` call on the backend now also attempts a push to all of the user's registered devices — no per-feature wiring needed on either side. A push failure, or `FIREBASE_SERVICE_ACCOUNT_KEY` not being set at all, never affects the in-app notification itself.
+
+## Phase 5 — real M-Pesa (Daraja sandbox) wallet funding
+
+- `POST /api/mpesa/stk-push` — Body: `{ purpose: "WALLET_TOPUP", amount, phone }` (phone accepts `07xx…`, `+254…`, or `254…`). Starts a real Daraja STK push to the given phone. Response: `{ checkoutRequestId, amount, customerMessage }`. The wallet is **not** credited yet at this point — only once Safaricom's callback confirms payment.
+- `GET /api/mpesa/status?checkoutRequestId=...` — Poll this (every ~2s is what the website does) until `status` leaves `"PENDING"`. Response: `{ status: "PENDING" | "SUCCESS" | "FAILED", resultDesc, mpesaReceiptNumber, amount }`. On `"SUCCESS"`, `GET /api/wallet` will already reflect the new balance.
+- There is no app-side "subscription" purpose — that's web/dashboard-only for now.
+
+This app has no production M-Pesa shortcode yet; all testing so far is against Safaricom's sandbox (shortcode `174379`), which auto-completes STK pushes without a real phone PIN prompt when using Safaricom's published sandbox test MSISDN.

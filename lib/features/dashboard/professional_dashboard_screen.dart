@@ -5,6 +5,7 @@ import '../hiring/hiring_invitations_screen.dart';
 import '../messaging/messages_screen.dart';
 import '../requests/nearby_requests_screen.dart';
 import '../requests/requests_repository.dart';
+import '../wallet/wallet_screen.dart';
 
 class ProfessionalDashboardScreen extends StatefulWidget {
   final SessionUser user;
@@ -46,7 +47,7 @@ class _ProfessionalDashboardScreenState extends State<ProfessionalDashboardScree
   Widget build(BuildContext context) {
     return DashboardScaffold(
       title: 'Hi, ${widget.user.name.split(' ').first}',
-      tabCount: 3,
+      tabCount: 4,
       actions: [
         Row(
           children: [
@@ -63,6 +64,7 @@ class _ProfessionalDashboardScreenState extends State<ProfessionalDashboardScree
           Tab(text: 'Nearby'),
           Tab(text: 'Invitations'),
           Tab(text: 'Messages'),
+          Tab(text: 'Wallet'),
         ],
       ),
       body: const TabBarView(
@@ -70,6 +72,7 @@ class _ProfessionalDashboardScreenState extends State<ProfessionalDashboardScree
           NearbyRequestsScreen(),
           HiringInvitationsScreen(),
           MessagesScreen(),
+          WalletScreen(),
         ],
       ),
     );

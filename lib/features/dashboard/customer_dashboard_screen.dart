@@ -8,6 +8,7 @@ import '../requests/create_request_screen.dart';
 import '../requests/models.dart';
 import '../requests/my_requests_screen.dart';
 import '../requests/requests_repository.dart';
+import '../wallet/wallet_screen.dart';
 
 /// Polls for newly-arrived quotations every 5s, matching the website's own
 /// QuotationPopupAlert component, and shows the same accept/decline popup.
@@ -88,11 +89,12 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
   Widget build(BuildContext context) {
     return DashboardScaffold(
       title: 'Hi, ${widget.user.name.split(' ').first}',
-      tabCount: 2,
+      tabCount: 3,
       bottom: const TabBar(
         tabs: [
           Tab(text: 'My Requests'),
           Tab(text: 'Messages'),
+          Tab(text: 'Wallet'),
         ],
       ),
       floatingActionButton: FloatingActionButton(
@@ -104,6 +106,7 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
         children: [
           MyRequestsScreen(key: _myRequestsKey),
           const MessagesScreen(),
+          const WalletScreen(),
         ],
       ),
     );
