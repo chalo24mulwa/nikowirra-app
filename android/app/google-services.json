@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "748549430390",
+    "project_id": "nikowirra",
+    "storage_bucket": "nikowirra.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:748549430390:android:b732ab74ebec94407a9357",
+        "android_client_info": {
+          "package_name": "ke.co.wirra.nikowirra"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDdIX86IvVj-GMf34avmKF_lNl_x3R9s74"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

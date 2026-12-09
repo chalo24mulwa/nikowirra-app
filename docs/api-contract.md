@@ -84,3 +84,10 @@ above; none of them needed any backend change.
 ### Uploads
 
 - `POST /api/upload` — `multipart/form-data`, field name `file`, 8MB max, `image/jpeg|png|webp|gif` or `application/pdf`. Returns `{ url }`; pass `url` straight into `photoUrls` on `POST /api/requests`.
+
+## Phase 4 — push notifications (Android only)
+
+- `POST /api/notifications/device-token` — Body: `{ token, platform }` (`platform` is always `"android"` from this app; Windows has no FCM support, so it never calls this). Upserts by token, so re-registering on every app launch is correct and expected.
+- `DELETE /api/notifications/device-token` — Body: `{ token }`. Called on logout so the signed-out device stops getting pushed to.
+
+Every existing `notify()` call on the backend now also attempts a push to all of the user's registered devices — no per-feature wiring needed on either side. A push failure, or `FIREBASE_SERVICE_ACCOUNT_KEY` not being set at all, never affects the in-app notification itself.

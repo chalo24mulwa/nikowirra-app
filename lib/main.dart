@@ -1,3 +1,5 @@
+import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'core/theme.dart';
 import 'features/auth/auth_controller.dart';
@@ -5,7 +7,12 @@ import 'features/auth/login_screen.dart';
 import 'features/dashboard/role_router.dart';
 import 'shared/widgets/branded_home.dart';
 
-void main() {
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  // Firebase (push notifications) is Android-only for now — see PushService.
+  if (defaultTargetPlatform == TargetPlatform.android) {
+    await Firebase.initializeApp();
+  }
   runApp(const NikoWirraApp());
 }
 

@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import '../notifications/push_service.dart';
 import 'auth_repository.dart';
 import 'session_user.dart';
 
@@ -18,15 +19,20 @@ class AuthController extends ChangeNotifier {
     user = restored;
     status = restored != null ? AuthStatus.authenticated : AuthStatus.unauthenticated;
     notifyListeners();
+    if (restored != null) {
+      PushService.instance.registerForCurrentUser();
+    }
   }
 
   void setAuthenticated(SessionUser sessionUser) {
     user = sessionUser;
     status = AuthStatus.authenticated;
     notifyListeners();
+    PushService.instance.registerForCurrentUser();
   }
 
   Future<void> logout() async {
+    await PushService.instance.unregisterCurrentDevice();
     await AuthRepository.instance.logout();
     user = null;
     status = AuthStatus.unauthenticated;
