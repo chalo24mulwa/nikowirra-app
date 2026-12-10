@@ -5,6 +5,8 @@ import '../../core/theme.dart';
 import '../../shared/widgets/load_error_view.dart';
 import '../../shared/widgets/wirra_card.dart';
 import '../../shared/widgets/wirra_status_pill.dart';
+import '../auth/auth_controller.dart';
+import '../saved_professionals/saved_professionals_repository.dart';
 import 'models.dart';
 import 'professional_profile_repository.dart';
 
@@ -22,6 +24,13 @@ class _ProfessionalProfileScreenState extends State<ProfessionalProfileScreen> {
   ProfessionalProfileDetail? _profile;
   bool _loading = true;
   bool _loadError = false;
+
+  // Bookmark toggle — customer-only, mirrors the website's
+  // SaveProfessionalButton-equivalent (the Bookmark icon on
+  // HireProfessionalCard.tsx).
+  bool get _isCustomer => AuthController.instance.user?.role == 'CUSTOMER';
+  bool _saved = false;
+  bool _savingToggle = false;
 
   @override
   void initState() {
@@ -41,6 +50,7 @@ class _ProfessionalProfileScreenState extends State<ProfessionalProfileScreen> {
         _profile = profile;
         _loading = false;
       });
+      if (_isCustomer) _loadSavedState();
     } catch (_) {
       if (!mounted) return;
       setState(() {
@@ -50,10 +60,60 @@ class _ProfessionalProfileScreenState extends State<ProfessionalProfileScreen> {
     }
   }
 
+  // Best-effort only — if this fails the bookmark just starts unfilled,
+  // it never blocks the profile itself from showing.
+  Future<void> _loadSavedState() async {
+    try {
+      final saved = await SavedProfessionalsRepository.instance.list();
+      if (!mounted) return;
+      setState(() {
+        _saved = saved.any((s) => s.professionalId == widget.professionalId);
+      });
+    } catch (_) {
+      // Leave _saved as-is.
+    }
+  }
+
+  Future<void> _toggleSave() async {
+    final wasSaved = _saved;
+    setState(() {
+      _saved = !wasSaved;
+      _savingToggle = true;
+    });
+    try {
+      if (wasSaved) {
+        await SavedProfessionalsRepository.instance.unsave(widget.professionalId);
+      } else {
+        await SavedProfessionalsRepository.instance.save(widget.professionalId);
+      }
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _saved = wasSaved);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not update saved professionals. Please try again.')),
+      );
+    } finally {
+      if (mounted) setState(() => _savingToggle = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(_profile?.name ?? 'Professional')),
+      appBar: AppBar(
+        title: Text(_profile?.name ?? 'Professional'),
+        actions: [
+          if (_isCustomer && !_loading && !_loadError)
+            IconButton(
+              tooltip: _saved ? 'Remove from saved' : 'Save professional',
+              onPressed: _savingToggle ? null : _toggleSave,
+              icon: Icon(
+                _saved ? LucideIcons.bookmark : LucideIcons.bookmarkPlus,
+                color: _saved ? WirraColors.orange : null,
+              ),
+            ),
+        ],
+      ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : _loadError

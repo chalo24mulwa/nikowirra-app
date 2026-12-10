@@ -43,6 +43,10 @@ dependencies:
   firebase_crashlytics: ^6.1.0
   package_info_plus: ^10.2.2
   url_launcher: ^6.3.3
+  # Android-only here (see GoogleAuthService) — the plugin has no Windows
+  # implementation; Windows Google sign-in needs its own OAuth "Desktop"
+  # client, not yet set up.
+  google_sign_in: ^7.2.0
   # Upper-bounded below 9.0 deliberately: 9.0+ depends on package:material_ui,
   # which defines its own TextTheme/ThemeData distinct from
   # package:flutter/material.dart (used everywhere else in this app),

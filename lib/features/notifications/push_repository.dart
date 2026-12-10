@@ -12,8 +12,4 @@ class PushRepository {
       'platform': platform,
     });
   }
-
-  Future<void> unregisterToken(String token) async {
-    await ApiClient.instance.dio.delete('/api/notifications/device-token', data: {'token': token});
-  }
 }

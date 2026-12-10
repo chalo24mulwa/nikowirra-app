@@ -122,4 +122,42 @@ class AuthRepository {
     }
     await TokenStorage.instance.clear();
   }
+
+  /// Native equivalent of the website's browser-redirect Google login: the
+  /// app obtains the ID token itself via GoogleAuthService, and this just
+  /// hands it to the same account-creation/lookup logic the web flow uses.
+  /// [role] is only used when Google creates a brand-new account.
+  Future<GoogleSignInResult> continueWithGoogle({required String role, required String idToken}) async {
+    try {
+      final res = await _dio.post('/api/auth/mobile/google', data: {'idToken': idToken, 'role': role});
+      await TokenStorage.instance.save(
+        accessToken: res.data['accessToken'] as String,
+        refreshToken: res.data['refreshToken'] as String,
+      );
+      return GoogleSignInResult(
+        user: SessionUser.fromJson(res.data['user'] as Map<String, dynamic>),
+        requiresProfileCompletion: res.data['requiresProfileCompletion'] == true,
+      );
+    } on DioException catch (e) {
+      throw AuthException.fromDioError(e);
+    }
+  }
+
+  /// Collects the phone number Google never provides, for an account that
+  /// was just created via [continueWithGoogle]. The session is already
+  /// valid at this point — this only fills in the missing field.
+  Future<SessionUser> completeGooglePhone({required String userId, required String phone}) async {
+    try {
+      final res = await _dio.post('/api/auth/google/set-phone', data: {'userId': userId, 'phone': phone});
+      return SessionUser.fromJson(res.data['user'] as Map<String, dynamic>);
+    } on DioException catch (e) {
+      throw AuthException.fromDioError(e);
+    }
+  }
+}
+
+class GoogleSignInResult {
+  final SessionUser user;
+  final bool requiresProfileCompletion;
+  const GoogleSignInResult({required this.user, required this.requiresProfileCompletion});
 }

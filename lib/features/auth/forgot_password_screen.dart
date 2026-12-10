@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../shared/widgets/branded_scaffold.dart';
+import '../../shared/widgets/wirra_password_field.dart';
 import 'auth_exception.dart';
 import 'auth_repository.dart';
 
@@ -100,12 +101,11 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
               textInputAction: TextInputAction.next,
               decoration: const InputDecoration(labelText: 'Reset code'),
             ),
-            TextField(
+            WirraPasswordField(
               controller: _newPassword,
-              obscureText: true,
+              labelText: 'New password',
               textInputAction: TextInputAction.done,
-              onSubmitted: (_) => _loading ? null : _resetPassword(),
-              decoration: const InputDecoration(labelText: 'New password'),
+              onFieldSubmitted: (_) => _loading ? null : _resetPassword(),
             ),
           ],
           if (_error != null) Text(_error!, style: const TextStyle(color: Colors.red)),

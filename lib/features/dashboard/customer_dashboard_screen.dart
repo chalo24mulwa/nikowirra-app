@@ -7,12 +7,16 @@ import '../../shared/widgets/wirra_nav_item.dart';
 import '../affiliate/affiliate_screen.dart';
 import '../agency/agency_profile_screen.dart';
 import '../auth/session_user.dart';
+import '../bookings/bookings_screen.dart';
+import '../hiring_requests/hire_workers_screen.dart';
+import '../hiring_requests/my_hiring_requests_screen.dart';
 import '../locations/locations_screen.dart';
 import '../messaging/messages_screen.dart';
 import '../requests/create_request_screen.dart';
 import '../requests/models.dart';
 import '../requests/my_requests_screen.dart';
 import '../requests/requests_repository.dart';
+import '../saved_professionals/saved_professionals_screen.dart';
 import '../search/find_professionals_screen.dart';
 import '../services/services_screen.dart';
 import '../settings/settings_screen.dart';
@@ -112,8 +116,24 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
         ),
       ),
       WirraNavItem(label: 'Find Professionals', icon: LucideIcons.search, builder: (_) => const FindProfessionalsScreen()),
+      WirraNavItem(
+        label: isCompany ? 'Hire Workers' : 'Hire',
+        icon: LucideIcons.briefcase,
+        builder: (_) => const HireWorkersScreen(),
+      ),
+      WirraNavItem(
+        label: 'My Hiring Requests',
+        icon: LucideIcons.clipboardList,
+        builder: (_) => const MyHiringRequestsScreen(),
+      ),
       WirraNavItem(label: 'Browse Services', icon: LucideIcons.briefcase, builder: (_) => const ServicesScreen()),
       WirraNavItem(label: 'Browse Locations', icon: LucideIcons.mapPin, builder: (_) => const LocationsScreen()),
+      WirraNavItem(label: 'My Bookings', icon: LucideIcons.listChecks, builder: (_) => const BookingsScreen()),
+      WirraNavItem(
+        label: 'Saved Professionals',
+        icon: LucideIcons.bookmark,
+        builder: (_) => const SavedProfessionalsScreen(),
+      ),
       WirraNavItem(label: 'Messages', icon: LucideIcons.messageCircle, builder: (_) => const MessagesScreen()),
       WirraNavItem(label: 'WIRRA Coins Wallet', icon: LucideIcons.wallet, builder: (_) => const WalletScreen()),
       WirraNavItem(label: 'Affiliate', icon: LucideIcons.megaphone, builder: (_) => const AffiliateScreen()),

@@ -15,8 +15,20 @@ class ProfessionalResultsList extends StatefulWidget {
   /// Optional widget (e.g. a result-count header) shown above the list once
   /// the first page has loaded.
   final Widget Function(int total)? headerBuilder;
+  /// Multi-select mode (used by HireWorkersScreen's recipient picker): when
+  /// [onToggleSelect] is set, each tile renders a checkbox reflecting
+  /// whether its id is in [selectedIds] instead of navigating to the
+  /// professional's profile on tap.
+  final Set<String>? selectedIds;
+  final void Function(ProfessionalSearchResult result)? onToggleSelect;
 
-  const ProfessionalResultsList({super.key, required this.filters, this.headerBuilder});
+  const ProfessionalResultsList({
+    super.key,
+    required this.filters,
+    this.headerBuilder,
+    this.selectedIds,
+    this.onToggleSelect,
+  });
 
   @override
   State<ProfessionalResultsList> createState() => ProfessionalResultsListState();
@@ -119,9 +131,14 @@ class ProfessionalResultsListState extends State<ProfessionalResultsList> {
             i -= 1;
           }
           if (i < _results.length) {
+            final result = _results[i];
             return Padding(
               padding: const EdgeInsets.only(bottom: 12),
-              child: ProfessionalResultTile(result: _results[i]),
+              child: ProfessionalResultTile(
+                result: result,
+                selected: widget.selectedIds?.contains(result.id),
+                onToggleSelect: widget.onToggleSelect,
+              ),
             );
           }
           return Padding(

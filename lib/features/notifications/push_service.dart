@@ -10,7 +10,6 @@ class PushService {
   PushService._();
   static final instance = PushService._();
 
-  String? _lastRegisteredToken;
   bool _listening = false;
 
   bool get _supported => defaultTargetPlatform == TargetPlatform.android;
@@ -25,29 +24,15 @@ class PushService {
       final token = await messaging.getToken();
       if (token != null) {
         await PushRepository.instance.registerToken(token, 'android');
-        _lastRegisteredToken = token;
       }
       if (!_listening) {
         _listening = true;
         messaging.onTokenRefresh.listen((newToken) {
           PushRepository.instance.registerToken(newToken, 'android').catchError((_) {});
-          _lastRegisteredToken = newToken;
         });
       }
     } catch (_) {
       // Push registration is a nice-to-have; never block login on it.
-    }
-  }
-
-  /// Call on logout so this device stops receiving pushes for the account
-  /// that just signed out.
-  Future<void> unregisterCurrentDevice() async {
-    if (!_supported || _lastRegisteredToken == null) return;
-    try {
-      await PushRepository.instance.unregisterToken(_lastRegisteredToken!);
-    } catch (_) {
-    } finally {
-      _lastRegisteredToken = null;
     }
   }
 }

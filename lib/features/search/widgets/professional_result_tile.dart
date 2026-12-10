@@ -10,24 +10,37 @@ import '../models.dart';
 /// ProfessionalCard.tsx (name + verified badge, online/offline pill,
 /// category tags, rating, location, distance). Used by the "Find
 /// Professionals" results list and the locations browser. Tapping it opens
-/// [ProfessionalProfileScreen] for that professional.
+/// [ProfessionalProfileScreen] for that professional — unless
+/// [onToggleSelect] is set, in which case the tile renders a checkbox and
+/// tapping toggles selection instead (the "Hire Workers" recipient picker's
+/// multi-select mode; see HireWorkersScreen).
 class ProfessionalResultTile extends StatelessWidget {
   final ProfessionalSearchResult result;
-  const ProfessionalResultTile({super.key, required this.result});
+  final bool? selected;
+  final void Function(ProfessionalSearchResult result)? onToggleSelect;
+
+  const ProfessionalResultTile({super.key, required this.result, this.selected, this.onToggleSelect});
 
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final selectable = onToggleSelect != null;
     return WirraCard(
       padding: const EdgeInsets.all(14),
-      onTap: () => Navigator.of(context).push(
-        MaterialPageRoute(builder: (_) => ProfessionalProfileScreen(professionalId: result.id)),
-      ),
+      onTap: selectable
+          ? () => onToggleSelect!(result)
+          : () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => ProfessionalProfileScreen(professionalId: result.id)),
+              ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
+              if (selectable) ...[
+                Checkbox(value: selected ?? false, onChanged: (_) => onToggleSelect!(result)),
+                const SizedBox(width: 4),
+              ],
               Expanded(
                 child: Row(
                   children: [

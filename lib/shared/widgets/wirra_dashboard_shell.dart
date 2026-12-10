@@ -3,6 +3,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../core/theme.dart';
 import '../../features/auth/auth_controller.dart';
 import 'wirra_card.dart';
+import 'wirra_live_chat_button.dart';
 import 'wirra_nav_item.dart';
 
 /// Replaces the old TabBar-only DashboardScaffold with the website's actual
@@ -18,6 +19,7 @@ class WirraDashboardShell extends StatefulWidget {
   final String roleLabel;
   final List<WirraNavItem> items;
   final int initialIndex;
+  final Widget? headerAction;
 
   const WirraDashboardShell({
     super.key,
@@ -25,6 +27,7 @@ class WirraDashboardShell extends StatefulWidget {
     required this.roleLabel,
     required this.items,
     this.initialIndex = 0,
+    this.headerAction,
   });
 
   @override
@@ -39,22 +42,28 @@ class _WirraDashboardShellState extends State<WirraDashboardShell> {
     return LayoutBuilder(
       builder: (context, constraints) {
         final wide = constraints.maxWidth > kWirraSidebarBreakpoint;
-        return Scaffold(
-          appBar: wide
-              ? null
-              : AppBar(
-                  title: Text('Hi, ${widget.userName.split(' ').first}'),
-                  actions: [
-                    IconButton(
-                      icon: const Icon(LucideIcons.logOut),
-                      tooltip: 'Log out',
-                      onPressed: () => AuthController.instance.logout(),
+        return Stack(
+          children: [
+            Scaffold(
+              appBar: wide
+                  ? null
+                  : AppBar(
+                      title: Text('Hi, ${widget.userName.split(' ').first}'),
+                      actions: [
+                        if (widget.headerAction != null) widget.headerAction!,
+                        IconButton(
+                          icon: const Icon(LucideIcons.logOut),
+                          tooltip: 'Log out',
+                          onPressed: () => AuthController.instance.logout(),
+                        ),
+                      ],
                     ),
-                  ],
-                ),
-          body: SafeArea(
-            child: wide ? _wideLayout(context) : _narrowLayout(context),
-          ),
+              body: SafeArea(
+                child: wide ? _wideLayout(context) : _narrowLayout(context),
+              ),
+            ),
+            const Positioned(bottom: 16, right: 16, child: WirraLiveChatButton()),
+          ],
         );
       },
     );
@@ -125,6 +134,10 @@ class _WirraDashboardShellState extends State<WirraDashboardShell> {
             ),
           ],
         ),
+        if (widget.headerAction != null) ...[
+          const SizedBox(height: 10),
+          widget.headerAction!,
+        ],
         const SizedBox(height: 12),
         for (var i = 0; i < widget.items.length; i++) _sidebarLink(i),
         const Divider(height: 24),

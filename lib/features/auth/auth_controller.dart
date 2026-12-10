@@ -44,8 +44,13 @@ class AuthController extends ChangeNotifier {
     PushService.instance.registerForCurrentUser();
   }
 
+  /// Deliberately does NOT unregister this device's push token: a
+  /// professional who goes online, then logs out, still expects to be
+  /// pinged for nearby requests as long as the device has internet — the
+  /// backend already re-associates a token with whoever logs in next
+  /// (upsert-by-token in /api/notifications/device-token), so leaving it
+  /// registered here is safe.
   Future<void> logout() async {
-    await PushService.instance.unregisterCurrentDevice();
     await AuthRepository.instance.logout();
     user = null;
     status = AuthStatus.unauthenticated;

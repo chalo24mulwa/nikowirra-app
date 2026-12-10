@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import '../../core/theme.dart';
 import '../../shared/widgets/branded_scaffold.dart';
+import '../../shared/widgets/wirra_password_field.dart';
 import 'auth_controller.dart';
 import 'auth_exception.dart';
 import 'auth_repository.dart';
+import 'continue_with_google_button.dart';
 import 'forgot_password_screen.dart';
 import 'register_screen.dart';
 import 'verify_screen.dart';
@@ -70,12 +72,10 @@ class _LoginScreenState extends State<LoginScreen> {
               validator: (v) => (v == null || !v.contains('@')) ? 'Enter a valid email' : null,
             ),
             const SizedBox(height: 16),
-            TextFormField(
+            WirraPasswordField(
               controller: _password,
-              obscureText: true,
               textInputAction: TextInputAction.done,
               onFieldSubmitted: (_) => _loading ? null : _submit(),
-              decoration: const InputDecoration(labelText: 'Password'),
               validator: (v) => (v == null || v.isEmpty) ? 'Enter your password' : null,
             ),
             Align(
@@ -96,6 +96,8 @@ class _LoginScreenState extends State<LoginScreen> {
                   ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                   : const Text('Log in'),
             ),
+            const SizedBox(height: 16),
+            const ContinueWithGoogleButton(),
             const SizedBox(height: 16),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
