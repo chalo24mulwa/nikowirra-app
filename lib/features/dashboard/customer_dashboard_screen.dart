@@ -13,7 +13,6 @@ import '../hiring_requests/hire_workers_screen.dart';
 import '../hiring_requests/my_hiring_requests_screen.dart';
 import '../locations/locations_screen.dart';
 import '../messaging/messages_screen.dart';
-import '../requests/create_request_screen.dart';
 import '../requests/models.dart';
 import '../requests/my_requests_screen.dart';
 import '../requests/requests_repository.dart';
@@ -91,15 +90,6 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
     } catch (_) {}
   }
 
-  Future<void> _createRequest(BuildContext context) async {
-    final created = await Navigator.of(context).push<bool>(
-      MaterialPageRoute(builder: (_) => const CreateRequestScreen()),
-    );
-    if (created == true) {
-      _myRequestsKey.currentState?.refresh();
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final isCompany = widget.user.accountKind == 'COMPANY';
@@ -112,14 +102,7 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
       WirraNavItem(
         label: 'My Requests',
         icon: LucideIcons.clipboardList,
-        builder: (context) => Scaffold(
-          body: MyRequestsScreen(key: _myRequestsKey),
-          floatingActionButton: FloatingActionButton(
-            onPressed: () => _createRequest(context),
-            tooltip: 'New service request',
-            child: const Icon(Icons.add),
-          ),
-        ),
+        builder: (_) => MyRequestsScreen(key: _myRequestsKey),
       ),
       WirraNavItem(label: 'Find Professionals', icon: LucideIcons.search, builder: (_) => const FindProfessionalsScreen()),
       WirraNavItem(
