@@ -7,7 +7,8 @@ import 'continue_with_google_button.dart';
 import 'verify_screen.dart';
 
 class RegisterScreen extends StatefulWidget {
-  const RegisterScreen({super.key});
+  final String initialRole;
+  const RegisterScreen({super.key, this.initialRole = 'CUSTOMER'});
 
   @override
   State<RegisterScreen> createState() => _RegisterScreenState();
@@ -20,7 +21,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _phone = TextEditingController();
   final _password = TextEditingController();
   final _companyName = TextEditingController();
-  String _role = 'CUSTOMER';
+  late String _role = widget.initialRole;
   String _accountKind = 'INDIVIDUAL';
   bool _loading = false;
   String? _error;

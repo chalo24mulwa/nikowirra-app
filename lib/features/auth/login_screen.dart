@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../core/theme.dart';
 import '../../shared/widgets/branded_scaffold.dart';
 import '../../shared/widgets/wirra_password_field.dart';
+import '../dashboard/role_router.dart';
 import 'auth_controller.dart';
 import 'auth_exception.dart';
 import 'auth_repository.dart';
@@ -41,6 +42,7 @@ class _LoginScreenState extends State<LoginScreen> {
       final user = await AuthRepository.instance.login(email: _email.text.trim(), password: _password.text);
       if (!mounted) return;
       AuthController.instance.setAuthenticated(user);
+      goToDashboard(context);
     } on AuthException catch (e) {
       if (e.requiresVerification && e.userId != null) {
         if (!mounted) return;

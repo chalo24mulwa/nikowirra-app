@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../features/auth/auth_controller.dart';
+import '../../features/dashboard/role_router.dart';
 
 /// Shared app-bar + logout action for every role's dashboard shell.
 /// Optionally wraps the Scaffold in a DefaultTabController when [tabCount]
@@ -32,7 +32,7 @@ class DashboardScaffold extends StatelessWidget {
           IconButton(
             icon: const Icon(Icons.logout),
             tooltip: 'Log out',
-            onPressed: () => AuthController.instance.logout(),
+            onPressed: () => logoutToHome(context),
           ),
         ],
         bottom: bottom,

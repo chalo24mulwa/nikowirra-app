@@ -25,8 +25,16 @@ class _Option {
 class FindProfessionalsScreen extends StatefulWidget {
   final String? initialCategoryId;
   final String? initialCategoryName;
+  final String? initialCountyId;
+  final String? initialCountyName;
 
-  const FindProfessionalsScreen({super.key, this.initialCategoryId, this.initialCategoryName});
+  const FindProfessionalsScreen({
+    super.key,
+    this.initialCategoryId,
+    this.initialCategoryName,
+    this.initialCountyId,
+    this.initialCountyName,
+  });
 
   @override
   State<FindProfessionalsScreen> createState() => _FindProfessionalsScreenState();
@@ -59,7 +67,10 @@ class _FindProfessionalsScreenState extends State<FindProfessionalsScreen> {
     super.initState();
     if (widget.initialCategoryId != null) {
       _profession = _Option(widget.initialCategoryId!, widget.initialCategoryName ?? 'Selected profession');
-      _filters = ProfessionalSearchFilters(categoryId: widget.initialCategoryId);
+    }
+    if (widget.initialCategoryId != null || widget.initialCountyId != null) {
+      _filtersExpanded = true;
+      _filters = ProfessionalSearchFilters(categoryId: widget.initialCategoryId, countyId: widget.initialCountyId);
     }
     _loadFilterOptions();
   }
@@ -82,7 +93,18 @@ class _FindProfessionalsScreenState extends State<FindProfessionalsScreen> {
     }
     try {
       final counties = await LocationsRepository.instance.getLocationTree();
-      if (mounted) setState(() => _counties = counties);
+      if (!mounted) return;
+      setState(() {
+        _counties = counties;
+        if (widget.initialCountyId != null) {
+          for (final c in counties) {
+            if (c.id == widget.initialCountyId) {
+              _county = c;
+              break;
+            }
+          }
+        }
+      });
     } catch (_) {}
   }
 

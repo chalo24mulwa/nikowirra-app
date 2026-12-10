@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../shared/widgets/branded_scaffold.dart';
+import '../dashboard/role_router.dart';
 import 'auth_controller.dart';
 import 'auth_exception.dart';
 import 'auth_repository.dart';
@@ -38,6 +39,7 @@ class _VerifyScreenState extends State<VerifyScreen> {
       final user = await AuthRepository.instance.verify(userId: widget.userId, emailCode: _code.text.trim());
       if (!mounted) return;
       AuthController.instance.setAuthenticated(user);
+      goToDashboard(context);
     } on AuthException catch (e) {
       setState(() => _error = e.message);
     } finally {

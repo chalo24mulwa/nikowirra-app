@@ -6,8 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'core/theme.dart';
 import 'features/auth/auth_controller.dart';
-import 'features/auth/login_screen.dart';
-import 'features/dashboard/role_router.dart';
+import 'features/home/home_screen.dart';
 import 'features/update/models.dart';
 import 'features/update/update_banner.dart';
 import 'features/update/update_service.dart';
@@ -89,8 +88,7 @@ class _RootGateState extends State<_RootGate> {
     final auth = AuthController.instance;
     final Widget content = switch (auth.status) {
       AuthStatus.checking => const BrandedHome(),
-      AuthStatus.unauthenticated => const LoginScreen(),
-      AuthStatus.authenticated => RoleRouter(user: auth.user!),
+      AuthStatus.unauthenticated || AuthStatus.authenticated => const HomeScreen(),
     };
 
     if (_update == null) return content;

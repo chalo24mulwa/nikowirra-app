@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../dashboard/role_router.dart';
 import 'auth_controller.dart';
 import 'auth_exception.dart';
 import 'auth_repository.dart';
@@ -34,6 +35,7 @@ class _ContinueWithGoogleButtonState extends State<ContinueWithGoogleButton> {
       }
       if (!mounted) return;
       AuthController.instance.setAuthenticated(user);
+      goToDashboard(context);
     } on AuthException catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));

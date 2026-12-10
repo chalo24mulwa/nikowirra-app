@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../core/theme.dart';
-import '../../features/auth/auth_controller.dart';
+import '../../features/dashboard/role_router.dart';
 import 'wirra_card.dart';
 import 'wirra_live_chat_button.dart';
 import 'wirra_nav_item.dart';
@@ -54,7 +54,7 @@ class _WirraDashboardShellState extends State<WirraDashboardShell> {
                         IconButton(
                           icon: const Icon(LucideIcons.logOut),
                           tooltip: 'Log out',
-                          onPressed: () => AuthController.instance.logout(),
+                          onPressed: () => logoutToHome(context),
                         ),
                       ],
                     ),
@@ -143,7 +143,7 @@ class _WirraDashboardShellState extends State<WirraDashboardShell> {
         const Divider(height: 24),
         InkWell(
           borderRadius: BorderRadius.circular(8),
-          onTap: () => AuthController.instance.logout(),
+          onTap: () => logoutToHome(context),
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
             child: Row(children: [
