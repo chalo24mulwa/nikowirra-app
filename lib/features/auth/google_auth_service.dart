@@ -36,12 +36,10 @@ class GoogleAuthService {
 }
 
 /// WIRRA's web OAuth client ID — the same value as the backend's
-/// GOOGLE_CLIENT_ID env var. This is a public identifier (it only names the
-/// app to Google; the token is still verified against Google's own keys
-/// server-side), safe to embed in a client app, but it MUST match the
-/// backend's GOOGLE_CLIENT_ID exactly or verifyGoogleIdToken() will reject
-/// every sign-in with an audience mismatch.
-///
-/// TODO: paste in the actual value before this feature can work — it is
-/// not available in this codebase (server env vars aren't committed).
-const _serverClientId = 'REPLACE_WITH_WIRRA_GOOGLE_CLIENT_ID.apps.googleusercontent.com';
+/// GOOGLE_CLIENT_ID env var (Hostinger). This is a public identifier (it
+/// only names the app to Google; the token is still verified against
+/// Google's own keys server-side), safe to embed in a client app, but it
+/// MUST match the backend's GOOGLE_CLIENT_ID exactly or
+/// verifyGoogleIdToken() will reject every sign-in with an audience
+/// mismatch.
+const _serverClientId = '151377679429-tokr6v39qsooae0d6klii2hoad4epoem.apps.googleusercontent.com';
