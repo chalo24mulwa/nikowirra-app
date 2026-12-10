@@ -96,16 +96,9 @@ class _CustomerOverviewScreenState extends State<CustomerOverviewScreen> {
       child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  isCompany ? 'Company Dashboard' : 'Welcome, ${widget.user.name.split(' ').first}',
-                  style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: WirraColors.navy),
-                ),
-              ),
-              WirraButton(label: 'New Request', icon: LucideIcons.plus, onPressed: _createRequest),
-            ],
+          Text(
+            isCompany ? 'Company Dashboard' : 'Welcome, ${widget.user.name.split(' ').first}',
+            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: WirraColors.navy),
           ),
           const SizedBox(height: 20),
           LayoutBuilder(builder: (context, constraints) {

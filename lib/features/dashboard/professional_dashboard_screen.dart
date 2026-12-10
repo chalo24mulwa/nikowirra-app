@@ -44,6 +44,7 @@ class ProfessionalDashboardScreen extends StatelessWidget {
       roleLabel: 'Professional',
       items: items,
       headerAction: const WirraGoOnlineToggle(),
+      switchTo: 'CUSTOMER',
     );
   }
 }

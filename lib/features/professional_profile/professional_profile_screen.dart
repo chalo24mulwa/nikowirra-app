@@ -161,7 +161,11 @@ class _ProfessionalProfileScreenState extends State<ProfessionalProfileScreen> {
                     Icon(LucideIcons.star, size: 14, color: WirraColors.gold),
                     const SizedBox(width: 4),
                     Text(
-                      p.ratingCount > 0 ? '${p.ratingAvg.toStringAsFixed(1)} (${p.ratingCount} review${p.ratingCount == 1 ? '' : 's'})' : 'No reviews yet',
+                      p.verified
+                          ? '5.0${p.ratingCount > 0 ? ' (${p.ratingCount} review${p.ratingCount == 1 ? '' : 's'})' : ''}'
+                          : p.ratingCount > 0
+                              ? '${p.ratingAvg.toStringAsFixed(1)} (${p.ratingCount} review${p.ratingCount == 1 ? '' : 's'})'
+                              : 'No reviews yet',
                       style: textTheme.bodySmall,
                     ),
                     if (p.experienceYears != null) ...[

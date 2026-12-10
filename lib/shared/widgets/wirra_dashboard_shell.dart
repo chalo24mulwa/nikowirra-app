@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../core/theme.dart';
+import '../../features/auth/auth_controller.dart';
+import '../../features/auth/auth_repository.dart';
 import '../../features/dashboard/role_router.dart';
 import 'wirra_app_bar.dart';
 import 'wirra_card.dart';
@@ -22,6 +24,12 @@ class WirraDashboardShell extends StatefulWidget {
   final int initialIndex;
   final Widget? headerAction;
 
+  /// When set ('CUSTOMER' or 'PROFESSIONAL'), shows a "Switch to Worker
+  /// account" / "Switch to Employer account" action that flips the
+  /// signed-in user's role via /api/account/switch-role, matching the
+  /// website's dashboard nav.
+  final String? switchTo;
+
   const WirraDashboardShell({
     super.key,
     required this.userName,
@@ -29,6 +37,7 @@ class WirraDashboardShell extends StatefulWidget {
     required this.items,
     this.initialIndex = 0,
     this.headerAction,
+    this.switchTo,
   });
 
   @override
@@ -38,6 +47,24 @@ class WirraDashboardShell extends StatefulWidget {
 class _WirraDashboardShellState extends State<WirraDashboardShell> {
   late int _index = widget.initialIndex;
   final _scaffoldKey = GlobalKey<ScaffoldState>();
+  bool _switching = false;
+
+  Future<void> _switchRole() async {
+    final to = widget.switchTo;
+    if (to == null || _switching) return;
+    setState(() => _switching = true);
+    try {
+      final user = await AuthRepository.instance.switchRole(to);
+      AuthController.instance.setAuthenticated(user);
+      if (!mounted) return;
+      goToDashboard(context);
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$e')));
+    } finally {
+      if (mounted) setState(() => _switching = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -146,6 +173,28 @@ class _WirraDashboardShellState extends State<WirraDashboardShell> {
         ],
         const SizedBox(height: 12),
         for (var i = 0; i < widget.items.length; i++) _sidebarLink(i),
+        if (widget.switchTo != null) ...[
+          const Divider(height: 24),
+          InkWell(
+            borderRadius: BorderRadius.circular(8),
+            onTap: _switching ? null : _switchRole,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+              child: Row(children: [
+                Icon(LucideIcons.repeat, size: 16, color: WirraColors.orange),
+                const SizedBox(width: 8),
+                Text(
+                  _switching
+                      ? 'Switching…'
+                      : widget.switchTo == 'PROFESSIONAL'
+                          ? 'Switch to Worker account'
+                          : 'Switch to Employer account',
+                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: WirraColors.orange),
+                ),
+              ]),
+            ),
+          ),
+        ],
         const Divider(height: 24),
         InkWell(
           borderRadius: BorderRadius.circular(8),

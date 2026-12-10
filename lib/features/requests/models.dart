@@ -3,12 +3,16 @@ import 'dart:convert';
 class Quotation {
   final String id;
   final String requestId;
-  final double amount;
-  final String pricingMethod; // PER_HOUR | PER_JOB
+  final double? amount;
+  final String pricingMethod; // PER_HOUR | PER_JOB | OPEN
   final String? estimatedCompletion;
   final String? message;
   final String status; // PENDING | ACCEPTED | DECLINED
+  final String? professionalId;
   final String? professionalName;
+  final bool professionalVerified;
+  final double professionalRatingAvg;
+  final int professionalRatingCount;
   final DateTime createdAt;
 
   Quotation({
@@ -19,24 +23,36 @@ class Quotation {
     this.estimatedCompletion,
     this.message,
     required this.status,
+    this.professionalId,
     this.professionalName,
+    this.professionalVerified = false,
+    this.professionalRatingAvg = 0,
+    this.professionalRatingCount = 0,
     required this.createdAt,
   });
 
-  factory Quotation.fromJson(Map<String, dynamic> json) => Quotation(
-        id: json['id'] as String,
-        requestId: json['requestId'] as String,
-        amount: (json['amount'] as num).toDouble(),
-        pricingMethod: json['pricingMethod'] as String,
-        estimatedCompletion: json['estimatedCompletion'] as String?,
-        message: json['message'] as String?,
-        status: json['status'] as String,
-        professionalName: (json['professional'] as Map<String, dynamic>?)?['user']?['name'] as String?,
-        createdAt: DateTime.parse(json['createdAt'] as String),
-      );
+  factory Quotation.fromJson(Map<String, dynamic> json) {
+    final professional = json['professional'] as Map<String, dynamic>?;
+    return Quotation(
+      id: json['id'] as String,
+      requestId: json['requestId'] as String,
+      amount: (json['amount'] as num?)?.toDouble(),
+      pricingMethod: json['pricingMethod'] as String,
+      estimatedCompletion: json['estimatedCompletion'] as String?,
+      message: json['message'] as String?,
+      status: json['status'] as String,
+      professionalId: professional?['id'] as String?,
+      professionalName: professional?['user']?['name'] as String?,
+      professionalVerified: professional?['verified'] as bool? ?? false,
+      professionalRatingAvg: (professional?['ratingAvg'] as num?)?.toDouble() ?? 0,
+      professionalRatingCount: (professional?['ratingCount'] as num?)?.toInt() ?? 0,
+      createdAt: DateTime.parse(json['createdAt'] as String),
+    );
+  }
 
-  String get priceLabel =>
-      'KSh ${amount.toStringAsFixed(0)} / ${pricingMethod == 'PER_HOUR' ? 'Hour' : 'Job'}';
+  String get priceLabel => pricingMethod == 'OPEN' || amount == null
+      ? 'Open to offers'
+      : 'KSh ${amount!.toStringAsFixed(0)} / ${pricingMethod == 'PER_HOUR' ? 'Hour' : 'Job'}';
 }
 
 class ServiceRequest {

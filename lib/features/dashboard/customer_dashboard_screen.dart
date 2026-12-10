@@ -13,6 +13,7 @@ import '../hiring_requests/hire_workers_screen.dart';
 import '../hiring_requests/my_hiring_requests_screen.dart';
 import '../locations/locations_screen.dart';
 import '../messaging/messages_screen.dart';
+import '../requests/create_request_screen.dart';
 import '../requests/models.dart';
 import '../requests/my_requests_screen.dart';
 import '../requests/requests_repository.dart';
@@ -131,6 +132,31 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
       WirraNavItem(label: 'Account Settings', icon: LucideIcons.settings, builder: (_) => const SettingsScreen()),
     ];
 
-    return WirraDashboardShell(userName: widget.user.name, roleLabel: 'Customer', items: items);
+    return WirraDashboardShell(
+      userName: widget.user.name,
+      roleLabel: 'Customer',
+      items: items,
+      headerAction: _NewRequestButton(onCreated: () => _myRequestsKey.currentState?.refresh()),
+      switchTo: 'PROFESSIONAL',
+    );
+  }
+}
+
+/// Persistent "+ New Request" action, matching the website's dashboard
+/// header button on every Customer dashboard page (src/app/dashboard/layout.tsx).
+class _NewRequestButton extends StatelessWidget {
+  final VoidCallback onCreated;
+  const _NewRequestButton({required this.onCreated});
+
+  @override
+  Widget build(BuildContext context) {
+    return TextButton.icon(
+      onPressed: () async {
+        await Navigator.of(context).push(MaterialPageRoute(builder: (_) => const CreateRequestScreen()));
+        onCreated();
+      },
+      icon: const Icon(Icons.add, size: 18),
+      label: const Text('New Request'),
+    );
   }
 }

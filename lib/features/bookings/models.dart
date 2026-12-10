@@ -45,18 +45,19 @@ class BookingContact {
 }
 
 class BookingQuotationSummary {
-  final double amount;
-  final String pricingMethod; // PER_HOUR | PER_JOB
+  final double? amount;
+  final String pricingMethod; // PER_HOUR | PER_JOB | OPEN
 
   const BookingQuotationSummary({required this.amount, required this.pricingMethod});
 
   factory BookingQuotationSummary.fromJson(Map<String, dynamic> json) => BookingQuotationSummary(
-        amount: (json['amount'] as num).toDouble(),
+        amount: (json['amount'] as num?)?.toDouble(),
         pricingMethod: json['pricingMethod'] as String,
       );
 
-  String get priceLabel =>
-      'KSh ${amount.toStringAsFixed(0)}${pricingMethod == 'PER_HOUR' ? ' / hr' : ''}';
+  String get priceLabel => pricingMethod == 'OPEN' || amount == null
+      ? 'Open quote'
+      : 'KSh ${amount!.toStringAsFixed(0)}${pricingMethod == 'PER_HOUR' ? ' / hr' : ''}';
 }
 
 class Booking {

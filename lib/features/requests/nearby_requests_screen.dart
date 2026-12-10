@@ -157,7 +157,7 @@ class NearbyRequestsScreenState extends State<NearbyRequestsScreen> {
 }
 
 class _QuoteResult {
-  final double amount;
+  final double? amount;
   final String pricingMethod;
   final String? message;
   _QuoteResult({required this.amount, required this.pricingMethod, this.message});
@@ -172,6 +172,7 @@ class _QuoteDialogState extends State<_QuoteDialog> {
   final _amount = TextEditingController();
   final _message = TextEditingController();
   String _method = 'PER_JOB';
+  bool get _isOpen => _method == 'OPEN';
 
   @override
   Widget build(BuildContext context) {
@@ -182,19 +183,21 @@ class _QuoteDialogState extends State<_QuoteDialog> {
         children: [
           Row(
             children: [
-              Expanded(
-                child: TextField(
-                  controller: _amount,
-                  keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(labelText: 'Amount (KSh)'),
+              if (!_isOpen)
+                Expanded(
+                  child: TextField(
+                    controller: _amount,
+                    keyboardType: TextInputType.number,
+                    decoration: const InputDecoration(labelText: 'Amount (KSh)'),
+                  ),
                 ),
-              ),
-              const SizedBox(width: 12),
+              if (!_isOpen) const SizedBox(width: 12),
               DropdownButton<String>(
                 value: _method,
                 items: const [
                   DropdownMenuItem(value: 'PER_JOB', child: Text('Per job')),
                   DropdownMenuItem(value: 'PER_HOUR', child: Text('Per hour')),
+                  DropdownMenuItem(value: 'OPEN', child: Text('Open (negotiate later)')),
                 ],
                 onChanged: (v) => setState(() => _method = v ?? _method),
               ),
@@ -208,8 +211,11 @@ class _QuoteDialogState extends State<_QuoteDialog> {
         TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancel')),
         ElevatedButton(
           onPressed: () {
-            final amount = double.tryParse(_amount.text.trim());
-            if (amount == null || amount <= 0) return;
+            double? amount;
+            if (!_isOpen) {
+              amount = double.tryParse(_amount.text.trim());
+              if (amount == null || amount <= 0) return;
+            }
             Navigator.of(context).pop(_QuoteResult(amount: amount, pricingMethod: _method, message: _message.text.trim()));
           },
           child: const Text('Send'),

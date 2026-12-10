@@ -48,6 +48,15 @@ class RequestsRepository {
         .toList();
   }
 
+  /// Richer than [myRequests]'s list entries — includes each quotation's
+  /// professional (id, rating, verified, portfolio) so the customer can view
+  /// their profile/qualifications before accepting, matching the website's
+  /// RequestDetail.tsx.
+  Future<ServiceRequest> requestDetail(String requestId) async {
+    final res = await ApiClient.instance.dio.get('/api/requests/$requestId');
+    return ServiceRequest.fromJson(res.data['request'] as Map<String, dynamic>);
+  }
+
   Future<List<Quotation>> pendingPopups() async {
     final res = await ApiClient.instance.dio.get('/api/quotations/pending-popups');
     return (res.data['quotations'] as List<dynamic>)
@@ -78,13 +87,13 @@ class RequestsRepository {
 
   Future<void> submitQuotation({
     required String requestId,
-    required double amount,
+    double? amount,
     required String pricingMethod,
     String? estimatedCompletion,
     String? message,
   }) async {
     await ApiClient.instance.dio.post('/api/requests/$requestId/quotations', data: {
-      'amount': amount,
+      if (amount != null) 'amount': amount,
       'pricingMethod': pricingMethod,
       if (estimatedCompletion != null && estimatedCompletion.isNotEmpty) 'estimatedCompletion': estimatedCompletion,
       if (message != null && message.isNotEmpty) 'message': message,

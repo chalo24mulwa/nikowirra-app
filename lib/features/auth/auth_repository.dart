@@ -111,6 +111,37 @@ class AuthRepository {
     }
   }
 
+  /// Lets a CUSTOMER become a PROFESSIONAL (or back) on the same account,
+  /// mirroring the website's /api/account/switch-role. That call re-signs
+  /// the *web* session cookie, which doesn't help a mobile client holding
+  /// its own bearer tokens — so immediately after it succeeds, this also
+  /// mints a fresh token pair via the normal mobile-refresh endpoint, which
+  /// (like every refresh) re-reads `user.role` from the DB, so the new
+  /// tokens carry the switched role right away.
+  Future<SessionUser> switchRole(String to) async {
+    try {
+      await _dio.post('/api/account/switch-role', data: {'to': to});
+    } on DioException catch (e) {
+      throw AuthException.fromDioError(e);
+    }
+    final refreshToken = await TokenStorage.instance.readRefreshToken();
+    if (refreshToken != null) {
+      try {
+        final res = await _dio.post('/api/auth/mobile/refresh', data: {'refreshToken': refreshToken});
+        await TokenStorage.instance.save(
+          accessToken: res.data['accessToken'] as String,
+          refreshToken: res.data['refreshToken'] as String,
+        );
+      } catch (_) {
+        // Falls back to the existing (stale-role) token pair; the next
+        // natural refresh will still pick up the new role.
+      }
+    }
+    final user = await currentUser();
+    if (user == null) throw AuthException('Switched, but could not refresh your session. Please log in again.');
+    return user;
+  }
+
   Future<void> logout() async {
     final refreshToken = await TokenStorage.instance.readRefreshToken();
     if (refreshToken != null) {

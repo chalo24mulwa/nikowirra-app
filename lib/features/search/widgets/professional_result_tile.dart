@@ -82,7 +82,11 @@ class ProfessionalResultTile extends StatelessWidget {
               Icon(LucideIcons.star, size: 13, color: WirraColors.gold),
               const SizedBox(width: 4),
               Text(
-                result.ratingCount > 0 ? '${result.ratingAvg.toStringAsFixed(1)} (${result.ratingCount})' : 'No reviews yet',
+                result.verified
+                    ? '5.0${result.ratingCount > 0 ? ' (${result.ratingCount})' : ''}'
+                    : result.ratingCount > 0
+                        ? '${result.ratingAvg.toStringAsFixed(1)} (${result.ratingCount})'
+                        : 'No reviews yet',
                 style: textTheme.bodySmall,
               ),
               if (result.experienceYears != null) ...[

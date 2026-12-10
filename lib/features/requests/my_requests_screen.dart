@@ -4,6 +4,7 @@ import '../../core/theme.dart';
 import '../../shared/widgets/load_error_view.dart';
 import '../../shared/widgets/wirra_card.dart';
 import '../../shared/widgets/wirra_status_pill.dart';
+import '../professional_profile/professional_profile_screen.dart';
 import 'models.dart';
 import 'requests_repository.dart';
 
@@ -18,6 +19,25 @@ class MyRequestsScreenState extends State<MyRequestsScreen> {
   List<ServiceRequest> _requests = [];
   bool _loading = true;
   bool _loadError = false;
+  // Keyed by request id — the list endpoint doesn't include each quotation's
+  // professional rating/verified/id, so we lazily fetch the richer detail
+  // the first time a request's quotations are expanded.
+  final Map<String, ServiceRequest> _detail = {};
+  final Set<String> _loadingDetail = {};
+
+  Future<void> _loadDetail(String requestId) async {
+    if (_detail.containsKey(requestId) || _loadingDetail.contains(requestId)) return;
+    setState(() => _loadingDetail.add(requestId));
+    try {
+      final detail = await RequestsRepository.instance.requestDetail(requestId);
+      if (!mounted) return;
+      setState(() => _detail[requestId] = detail);
+    } catch (_) {
+      // Falls back to the list entry's quotations (name only, no profile link).
+    } finally {
+      if (mounted) setState(() => _loadingDetail.remove(requestId));
+    }
+  }
 
   @override
   void initState() {
@@ -49,6 +69,7 @@ class MyRequestsScreenState extends State<MyRequestsScreen> {
       } else {
         await RequestsRepository.instance.declineQuotation(q.id);
       }
+      _detail.remove(q.requestId);
       await refresh();
     } catch (_) {
       if (!mounted) return;
@@ -89,6 +110,8 @@ class MyRequestsScreenState extends State<MyRequestsScreen> {
         itemCount: _requests.length,
         itemBuilder: (context, index) {
           final r = _requests[index];
+          final detail = _detail[r.id];
+          final quotations = detail?.quotations ?? r.quotations;
           return Padding(
             padding: const EdgeInsets.only(bottom: 12),
             child: WirraCard(
@@ -97,6 +120,9 @@ class MyRequestsScreenState extends State<MyRequestsScreen> {
                 data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
                 child: ExpansionTile(
                   shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+                  onExpansionChanged: (expanded) {
+                    if (expanded) _loadDetail(r.id);
+                  },
                   title: Text(r.categoryName ?? 'Service request', style: const TextStyle(fontWeight: FontWeight.w600, color: WirraColors.navy)),
                   subtitle: Row(
                     children: [
@@ -112,16 +138,43 @@ class MyRequestsScreenState extends State<MyRequestsScreen> {
                       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                       child: Align(alignment: Alignment.centerLeft, child: Text(r.description, style: TextStyle(color: WirraColors.navyAlpha(0.7)))),
                     ),
-                    if (r.quotations.isEmpty)
+                    if (quotations.isEmpty)
                       Padding(
                         padding: const EdgeInsets.all(16),
                         child: Text('No quotations yet.', style: TextStyle(color: WirraColors.navyAlpha(0.5))),
                       )
                     else
-                      ...r.quotations.map(
+                      ...quotations.map(
                         (q) => ListTile(
-                          title: Text(q.professionalName ?? 'Professional', style: const TextStyle(fontWeight: FontWeight.w500)),
-                          subtitle: Text('${q.priceLabel}${q.message != null && q.message!.isNotEmpty ? '\n${q.message}' : ''}'),
+                          onTap: q.professionalId == null
+                              ? null
+                              : () => Navigator.of(context).push(
+                                    MaterialPageRoute(
+                                      builder: (_) => ProfessionalProfileScreen(professionalId: q.professionalId!),
+                                    ),
+                                  ),
+                          title: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  q.professionalName ?? 'Professional',
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w500,
+                                    color: q.professionalId != null ? WirraColors.orange : null,
+                                  ),
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                              if (q.professionalVerified) ...[
+                                const SizedBox(width: 4),
+                                const WirraVerifiedBadge(size: 14),
+                              ],
+                            ],
+                          ),
+                          subtitle: Text(
+                            '${q.professionalId != null ? "${(q.professionalVerified ? 5.0 : q.professionalRatingAvg).toStringAsFixed(1)}★  " : ""}${q.priceLabel}${q.message != null && q.message!.isNotEmpty ? '\n${q.message}' : ''}',
+                          ),
                           isThreeLine: q.message != null && q.message!.isNotEmpty,
                           trailing: q.status == 'PENDING'
                               ? Row(
