@@ -3,8 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../core/api_exception.dart';
 import '../../core/theme.dart';
+import '../../shared/widgets/wirra_app_bar.dart';
 import '../../shared/widgets/wirra_button.dart';
 import '../../shared/widgets/wirra_card.dart';
+import '../../shared/widgets/searchable_dropdown_field.dart';
 import '../agency/agency_repository.dart';
 import '../agency/models.dart' as agency;
 import '../locations/locations_repository.dart';
@@ -142,8 +144,8 @@ class _HireWorkersScreenState extends State<HireWorkersScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text(_showForm ? 'Hiring details' : 'Select professionals'),
+      appBar: WirraAppBar(
+        title: _showForm ? 'Hiring details' : 'Select professionals',
         leading: _showForm
             ? IconButton(
                 icon: const Icon(LucideIcons.arrowLeft),
@@ -228,35 +230,32 @@ class _HireWorkersScreenState extends State<HireWorkersScreen> {
   List<Widget> _buildFilterForm() {
     return [
       const SizedBox(height: 12),
-      DropdownButtonFormField<_ProfessionOption>(
+      SearchableDropdownField<_ProfessionOption>(
+        label: 'Profession / Category',
         initialValue: _profession,
-        decoration: const InputDecoration(labelText: 'Profession / Category'),
-        isExpanded: true,
-        items: _professionOptions
-            .map((o) => DropdownMenuItem(value: o, child: Text(o.label, overflow: TextOverflow.ellipsis)))
-            .toList(),
+        items: _professionOptions,
+        itemLabel: (o) => o.label,
         onChanged: (v) => setState(() => _profession = v),
       ),
       const SizedBox(height: 12),
-      DropdownButtonFormField<LocationCounty>(
+      SearchableDropdownField<LocationCounty>(
+        label: 'County',
         initialValue: _filterCounty,
-        decoration: const InputDecoration(labelText: 'County'),
-        isExpanded: true,
-        items: _filterCounties.map((c) => DropdownMenuItem(value: c, child: Text(c.name))).toList(),
+        items: _filterCounties,
+        itemLabel: (c) => c.name,
         onChanged: (v) => setState(() {
           _filterCounty = v;
           _filterTown = null;
         }),
       ),
       const SizedBox(height: 12),
-      DropdownButtonFormField<LocationTown>(
+      SearchableDropdownField<LocationTown>(
+        label: 'Town',
         initialValue: _filterTown,
-        decoration: const InputDecoration(labelText: 'Town'),
-        isExpanded: true,
-        items: (_filterCounty?.towns ?? const <LocationTown>[])
-            .map((t) => DropdownMenuItem(value: t, child: Text(t.name)))
-            .toList(),
-        onChanged: _filterCounty == null ? null : (v) => setState(() => _filterTown = v),
+        items: _filterCounty?.towns ?? const <LocationTown>[],
+        itemLabel: (t) => t.name,
+        enabled: _filterCounty != null,
+        onChanged: (v) => setState(() => _filterTown = v),
       ),
       const SizedBox(height: 12),
       DropdownButtonFormField<String>(
@@ -602,10 +601,11 @@ class _HiringRequestFormStepState extends State<_HiringRequestFormStep> {
                           style: TextStyle(color: Colors.red, fontSize: 12),
                         ),
                       ),
-                    DropdownButtonFormField<String>(
+                    SearchableDropdownField<String>(
+                      label: 'County',
                       initialValue: _countyId,
-                      decoration: const InputDecoration(labelText: 'County'),
-                      items: _counties.map((c) => DropdownMenuItem(value: c.id, child: Text(c.name))).toList(),
+                      items: _counties.map((c) => c.id).toList(),
+                      itemLabel: (id) => _counties.firstWhere((c) => c.id == id).name,
                       onChanged: (v) => setState(() {
                         _countyId = v;
                         _constituencyId = null;
@@ -613,27 +613,33 @@ class _HiringRequestFormStepState extends State<_HiringRequestFormStep> {
                       }),
                     ),
                     const SizedBox(height: 12),
-                    DropdownButtonFormField<String>(
+                    SearchableDropdownField<String>(
+                      label: 'Constituency',
                       initialValue: _constituencyId,
-                      decoration: const InputDecoration(labelText: 'Constituency'),
                       items: (_selectedCounty?.constituencies ?? const <agency.LocationConstituency>[])
-                          .map((c) => DropdownMenuItem(value: c.id, child: Text(c.name)))
+                          .map((c) => c.id)
                           .toList(),
-                      onChanged: _selectedCounty == null
-                          ? null
-                          : (v) => setState(() {
-                                _constituencyId = v;
-                                _townId = null;
-                              }),
+                      itemLabel: (id) => (_selectedCounty?.constituencies ?? const <agency.LocationConstituency>[])
+                          .firstWhere((c) => c.id == id)
+                          .name,
+                      enabled: _selectedCounty != null,
+                      onChanged: (v) => setState(() {
+                        _constituencyId = v;
+                        _townId = null;
+                      }),
                     ),
                     const SizedBox(height: 12),
-                    DropdownButtonFormField<String>(
+                    SearchableDropdownField<String>(
+                      label: 'Town (optional)',
                       initialValue: _townId,
-                      decoration: const InputDecoration(labelText: 'Town (optional)'),
                       items: (_selectedConstituency?.towns ?? const <agency.LocationTown>[])
-                          .map((t) => DropdownMenuItem(value: t.id, child: Text(t.name)))
+                          .map((t) => t.id)
                           .toList(),
-                      onChanged: _selectedConstituency == null ? null : (v) => setState(() => _townId = v),
+                      itemLabel: (id) => (_selectedConstituency?.towns ?? const <agency.LocationTown>[])
+                          .firstWhere((t) => t.id == id)
+                          .name,
+                      enabled: _selectedConstituency != null,
+                      onChanged: (v) => setState(() => _townId = v),
                     ),
                   ],
                 ],

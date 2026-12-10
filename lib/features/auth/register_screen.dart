@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../shared/widgets/branded_scaffold.dart';
+import '../../shared/widgets/wirra_button.dart';
 import '../../shared/widgets/wirra_password_field.dart';
 import 'auth_exception.dart';
 import 'auth_repository.dart';
@@ -132,12 +133,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
               Text(_error!, style: const TextStyle(color: Colors.red)),
             ],
             const SizedBox(height: 24),
-            ElevatedButton(
-              onPressed: _loading ? null : _submit,
-              child: _loading
-                  ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                  : const Text('Register'),
-            ),
+            WirraButton(label: 'Register', expand: true, loading: _loading, onPressed: _submit),
             const SizedBox(height: 16),
             ContinueWithGoogleButton(role: _role),
           ],

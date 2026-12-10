@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../shared/widgets/wirra_app_bar.dart';
 import 'company_profile_form.dart';
 
 /// Agency's own company profile — thin wrapper around the reusable
@@ -9,7 +10,7 @@ class AgencyProfileScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Agency profile')),
+      appBar: const WirraAppBar(title: 'Agency profile'),
       body: const CompanyProfileForm(),
     );
   }

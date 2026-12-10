@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import '../../../core/api_exception.dart';
 import '../../../shared/widgets/load_error_view.dart';
+import '../../../shared/widgets/scroll_to_top_button.dart';
 import '../models.dart';
 import '../search_repository.dart';
 import 'professional_result_tile.dart';
@@ -44,11 +45,18 @@ class ProfessionalResultsListState extends State<ProfessionalResultsList> {
   bool _loading = true;
   bool _loadingMore = false;
   bool _loadError = false;
+  final ScrollController _scrollController = ScrollController();
 
   @override
   void initState() {
     super.initState();
     reload();
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
   }
 
   @override
@@ -119,12 +127,15 @@ class ProfessionalResultsListState extends State<ProfessionalResultsList> {
     }
     final header = widget.headerBuilder?.call(_total);
     final hasMore = _page < _totalPages;
-    return RefreshIndicator(
-      onRefresh: reload,
-      child: ListView.builder(
-        padding: const EdgeInsets.all(12),
-        itemCount: (header != null ? 1 : 0) + _results.length + (hasMore ? 1 : 0),
-        itemBuilder: (context, index) {
+    return Stack(
+      children: [
+        RefreshIndicator(
+          onRefresh: reload,
+          child: ListView.builder(
+            controller: _scrollController,
+            padding: const EdgeInsets.all(12),
+            itemCount: (header != null ? 1 : 0) + _results.length + (hasMore ? 1 : 0),
+            itemBuilder: (context, index) {
           var i = index;
           if (header != null) {
             if (i == 0) return Padding(padding: const EdgeInsets.only(bottom: 12), child: header);
@@ -149,8 +160,11 @@ class ProfessionalResultsListState extends State<ProfessionalResultsList> {
                   : OutlinedButton(onPressed: _loadMore, child: const Text('Load more')),
             ),
           );
-        },
-      ),
+            },
+          ),
+        ),
+        Positioned(bottom: 16, right: 16, child: ScrollToTopButton(controller: _scrollController)),
+      ],
     );
   }
 }

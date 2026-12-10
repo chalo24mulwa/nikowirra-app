@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import '../../core/theme.dart';
+import '../../shared/widgets/wirra_app_bar.dart';
 import '../../shared/widgets/wirra_button.dart';
 import '../../shared/widgets/wirra_card.dart';
+import '../../shared/widgets/searchable_dropdown_field.dart';
 import '../locations/locations_repository.dart';
 import '../locations/models.dart';
 import '../services/services_repository.dart';
@@ -61,6 +64,13 @@ class _FindProfessionalsScreenState extends State<FindProfessionalsScreen> {
 
   ProfessionalSearchFilters _filters = const ProfessionalSearchFilters();
   bool _filtersExpanded = false;
+  final TextEditingController _queryController = TextEditingController();
+
+  @override
+  void dispose() {
+    _queryController.dispose();
+    super.dispose();
+  }
 
   @override
   void initState() {
@@ -111,6 +121,7 @@ class _FindProfessionalsScreenState extends State<FindProfessionalsScreen> {
   void _applyFilters() {
     setState(() {
       _filters = ProfessionalSearchFilters(
+        q: _queryController.text.trim().isEmpty ? null : _queryController.text.trim(),
         categoryId: _profession?.id,
         countyId: _county?.id,
         townId: _town?.id,
@@ -123,6 +134,7 @@ class _FindProfessionalsScreenState extends State<FindProfessionalsScreen> {
   }
 
   void _clearFilters() {
+    _queryController.clear();
     setState(() {
       _profession = null;
       _county = null;
@@ -137,9 +149,40 @@ class _FindProfessionalsScreenState extends State<FindProfessionalsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Find Professionals')),
+      appBar: const WirraAppBar(title: 'Find Professionals'),
       body: Column(
         children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+            child: TextField(
+              controller: _queryController,
+              textInputAction: TextInputAction.search,
+              onSubmitted: (_) => _applyFilters(),
+              decoration: InputDecoration(
+                hintText: 'Search by name or skill…',
+                prefixIcon: const Icon(LucideIcons.search),
+                suffixIcon: ValueListenableBuilder<TextEditingValue>(
+                  valueListenable: _queryController,
+                  builder: (context, value, _) => value.text.isEmpty
+                      ? const SizedBox.shrink()
+                      : IconButton(
+                          icon: const Icon(LucideIcons.x),
+                          tooltip: 'Clear search',
+                          onPressed: () {
+                            _queryController.clear();
+                            _applyFilters();
+                          },
+                        ),
+                ),
+                filled: true,
+                fillColor: Colors.white,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(WirraSurface.pillRadius),
+                  borderSide: BorderSide(color: WirraColors.navy.withValues(alpha: 0.1)),
+                ),
+              ),
+            ),
+          ),
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
             child: WirraCard(
@@ -172,35 +215,32 @@ class _FindProfessionalsScreenState extends State<FindProfessionalsScreen> {
   List<Widget> _buildFilterForm() {
     return [
       const SizedBox(height: 12),
-      DropdownButtonFormField<_Option>(
+      SearchableDropdownField<_Option>(
+        label: 'Profession / Category',
         initialValue: _profession,
-        decoration: const InputDecoration(labelText: 'Profession / Category'),
-        isExpanded: true,
-        items: _professionOptions
-            .map((o) => DropdownMenuItem(value: o, child: Text(o.label, overflow: TextOverflow.ellipsis)))
-            .toList(),
+        items: _professionOptions,
+        itemLabel: (o) => o.label,
         onChanged: (v) => setState(() => _profession = v),
       ),
       const SizedBox(height: 12),
-      DropdownButtonFormField<LocationCounty>(
+      SearchableDropdownField<LocationCounty>(
+        label: 'County',
         initialValue: _county,
-        decoration: const InputDecoration(labelText: 'County'),
-        isExpanded: true,
-        items: _counties.map((c) => DropdownMenuItem(value: c, child: Text(c.name))).toList(),
+        items: _counties,
+        itemLabel: (c) => c.name,
         onChanged: (v) => setState(() {
           _county = v;
           _town = null;
         }),
       ),
       const SizedBox(height: 12),
-      DropdownButtonFormField<LocationTown>(
+      SearchableDropdownField<LocationTown>(
+        label: 'Town',
         initialValue: _town,
-        decoration: const InputDecoration(labelText: 'Town'),
-        isExpanded: true,
-        items: (_county?.towns ?? const <LocationTown>[])
-            .map((t) => DropdownMenuItem(value: t, child: Text(t.name)))
-            .toList(),
-        onChanged: _county == null ? null : (v) => setState(() => _town = v),
+        items: _county?.towns ?? const <LocationTown>[],
+        itemLabel: (t) => t.name,
+        enabled: _county != null,
+        onChanged: (v) => setState(() => _town = v),
       ),
       const SizedBox(height: 12),
       DropdownButtonFormField<double>(

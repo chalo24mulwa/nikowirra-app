@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../core/theme.dart';
 import '../../shared/widgets/branded_scaffold.dart';
+import '../../shared/widgets/wirra_button.dart';
 import '../../shared/widgets/wirra_password_field.dart';
 import '../dashboard/role_router.dart';
 import 'auth_controller.dart';
@@ -92,12 +93,7 @@ class _LoginScreenState extends State<LoginScreen> {
               const SizedBox(height: 8),
             ],
             const SizedBox(height: 8),
-            ElevatedButton(
-              onPressed: _loading ? null : _submit,
-              child: _loading
-                  ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                  : const Text('Log in'),
-            ),
+            WirraButton(label: 'Log in', expand: true, loading: _loading, onPressed: _submit),
             const SizedBox(height: 16),
             const ContinueWithGoogleButton(),
             const SizedBox(height: 16),

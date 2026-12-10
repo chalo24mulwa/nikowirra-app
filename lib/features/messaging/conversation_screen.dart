@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import '../../core/theme.dart';
+import '../../shared/widgets/wirra_app_bar.dart';
 import '../auth/auth_controller.dart';
 import 'messaging_repository.dart';
 import 'models.dart';
@@ -79,7 +80,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
   Widget build(BuildContext context) {
     final myId = AuthController.instance.user?.id;
     return Scaffold(
-      appBar: AppBar(title: Text(widget.title)),
+      appBar: WirraAppBar(title: widget.title),
       body: Column(
         children: [
           Expanded(

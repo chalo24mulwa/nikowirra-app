@@ -2,8 +2,10 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import '../../core/api_exception.dart';
 import '../../core/theme.dart';
+import '../../shared/widgets/wirra_app_bar.dart';
 import '../../shared/widgets/wirra_button.dart';
 import '../../shared/widgets/wirra_card.dart';
+import '../../shared/widgets/searchable_dropdown_field.dart';
 import 'agency_repository.dart';
 import 'models.dart';
 
@@ -254,7 +256,7 @@ class _WorkerFormScreenState extends State<WorkerFormScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(_isEdit ? 'Edit worker' : 'Add worker')),
+      appBar: WirraAppBar(title: _isEdit ? 'Edit worker' : 'Add worker'),
       body: _loadingPickers
           ? const Center(child: CircularProgressIndicator())
           : SingleChildScrollView(
@@ -316,10 +318,11 @@ class _WorkerFormScreenState extends State<WorkerFormScreen> {
                         children: [
                           const Text('Location', style: TextStyle(fontWeight: FontWeight.w700)),
                           const SizedBox(height: 12),
-                          DropdownButtonFormField<String>(
+                          SearchableDropdownField<String>(
+                            label: 'County',
                             initialValue: _countyId,
-                            decoration: const InputDecoration(labelText: 'County'),
-                            items: _counties.map((c) => DropdownMenuItem(value: c.id, child: Text(c.name))).toList(),
+                            items: _counties.map((c) => c.id).toList(),
+                            itemLabel: (id) => _counties.firstWhere((c) => c.id == id).name,
                             onChanged: (v) => setState(() {
                               _countyId = v;
                               _constituencyId = null;
@@ -331,36 +334,41 @@ class _WorkerFormScreenState extends State<WorkerFormScreen> {
                             Text('Current: $_countyName', style: TextStyle(fontSize: 12, color: WirraColors.navyAlpha(0.6))),
                           ],
                           const SizedBox(height: 12),
-                          DropdownButtonFormField<String>(
+                          SearchableDropdownField<String>(
+                            label: 'Constituency (optional)',
                             initialValue: _constituencyId,
-                            decoration: const InputDecoration(labelText: 'Constituency (optional)'),
                             items: (_selectedCounty?.constituencies ?? const <LocationConstituency>[])
-                                .map((c) => DropdownMenuItem(value: c.id, child: Text(c.name)))
+                                .map((c) => c.id)
                                 .toList(),
-                            onChanged: _selectedCounty == null
-                                ? null
-                                : (v) => setState(() {
-                                      _constituencyId = v;
-                                      _townId = null;
-                                    }),
+                            itemLabel: (id) =>
+                                (_selectedCounty?.constituencies ?? const <LocationConstituency>[])
+                                    .firstWhere((c) => c.id == id)
+                                    .name,
+                            enabled: _selectedCounty != null,
+                            onChanged: (v) => setState(() {
+                              _constituencyId = v;
+                              _townId = null;
+                            }),
                           ),
                           const SizedBox(height: 12),
-                          DropdownButtonFormField<String>(
+                          SearchableDropdownField<String>(
+                            label: 'Town (optional)',
                             initialValue: _townId,
-                            decoration: const InputDecoration(labelText: 'Town (optional)'),
                             items: (_selectedConstituency?.towns ?? const <LocationTown>[])
-                                .map((t) => DropdownMenuItem(value: t.id, child: Text(t.name)))
+                                .map((t) => t.id)
                                 .toList(),
-                            onChanged: _selectedConstituency == null
-                                ? null
-                                : (v) => setState(() {
-                                      _townId = v;
-                                      _townName = (_selectedConstituency?.towns ?? const <LocationTown>[])
-                                              .where((t) => t.id == v)
-                                              .firstOrNull
-                                              ?.name ??
-                                          '';
-                                    }),
+                            itemLabel: (id) => (_selectedConstituency?.towns ?? const <LocationTown>[])
+                                .firstWhere((t) => t.id == id)
+                                .name,
+                            enabled: _selectedConstituency != null,
+                            onChanged: (v) => setState(() {
+                              _townId = v;
+                              _townName = (_selectedConstituency?.towns ?? const <LocationTown>[])
+                                      .where((t) => t.id == v)
+                                      .firstOrNull
+                                      ?.name ??
+                                  '';
+                            }),
                           ),
                         ],
                       ),

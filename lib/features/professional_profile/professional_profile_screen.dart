@@ -3,6 +3,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../core/theme.dart';
 import '../../shared/widgets/load_error_view.dart';
+import '../../shared/widgets/wirra_app_bar.dart';
 import '../../shared/widgets/wirra_card.dart';
 import '../../shared/widgets/wirra_status_pill.dart';
 import '../auth/auth_controller.dart';
@@ -100,8 +101,8 @@ class _ProfessionalProfileScreenState extends State<ProfessionalProfileScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text(_profile?.name ?? 'Professional'),
+      appBar: WirraAppBar(
+        title: _profile?.name ?? 'Professional',
         actions: [
           if (_isCustomer && !_loading && !_loadError)
             IconButton(

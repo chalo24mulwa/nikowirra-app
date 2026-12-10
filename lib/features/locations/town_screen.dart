@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../shared/widgets/wirra_app_bar.dart';
 import '../search/models.dart';
 import '../search/widgets/professional_results_list.dart';
 import 'models.dart';
@@ -14,7 +15,7 @@ class TownScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(town.name)),
+      appBar: WirraAppBar(title: town.name),
       body: ProfessionalResultsList(
         filters: ProfessionalSearchFilters(countyId: county.id, townId: town.id),
         headerBuilder: (total) => Text(

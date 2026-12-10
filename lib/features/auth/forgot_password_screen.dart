@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../shared/widgets/branded_scaffold.dart';
+import '../../shared/widgets/wirra_button.dart';
 import '../../shared/widgets/wirra_password_field.dart';
 import 'auth_exception.dart';
 import 'auth_repository.dart';
@@ -111,11 +112,11 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
           if (_error != null) Text(_error!, style: const TextStyle(color: Colors.red)),
           if (_info != null) Text(_info!, style: const TextStyle(color: Colors.green)),
           const SizedBox(height: 8),
-          ElevatedButton(
-            onPressed: _loading ? null : (_codeSent ? _resetPassword : _sendCode),
-            child: _loading
-                ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                : Text(_codeSent ? 'Reset password' : 'Send reset code'),
+          WirraButton(
+            label: _codeSent ? 'Reset password' : 'Send reset code',
+            expand: true,
+            loading: _loading,
+            onPressed: _codeSent ? _resetPassword : _sendCode,
           ),
         ],
       ),

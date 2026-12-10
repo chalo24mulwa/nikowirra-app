@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import '../../shared/widgets/wirra_app_bar.dart';
 import '../../shared/widgets/wirra_card.dart';
 import 'models.dart';
 import 'professions_screen.dart';
@@ -14,7 +15,7 @@ class SubcategoriesScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final subcategories = mainCategory.subcategories;
     return Scaffold(
-      appBar: AppBar(title: Text(mainCategory.name)),
+      appBar: WirraAppBar(title: mainCategory.name),
       body: subcategories.isEmpty
           ? const Center(child: Text('No subcategories yet.'))
           : ListView.builder(

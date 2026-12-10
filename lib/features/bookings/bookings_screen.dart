@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../core/theme.dart';
 import '../../shared/widgets/load_error_view.dart';
+import '../../shared/widgets/wirra_app_bar.dart';
 import '../../shared/widgets/wirra_button.dart';
 import '../../shared/widgets/wirra_card.dart';
 import '../auth/auth_controller.dart';
@@ -95,7 +96,7 @@ class BookingsScreenState extends State<BookingsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('My Bookings')),
+      appBar: const WirraAppBar(title: 'My Bookings'),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : _loadError

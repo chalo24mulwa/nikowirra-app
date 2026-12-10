@@ -4,6 +4,8 @@ import '../../core/theme.dart';
 import '../../shared/widgets/wirra_button.dart';
 import '../../shared/widgets/wirra_card.dart';
 import '../../shared/widgets/wirra_live_chat_button.dart';
+import '../../shared/widgets/scroll_to_top_button.dart';
+import '../../shared/widgets/searchable_dropdown_field.dart';
 import '../auth/auth_controller.dart';
 import '../auth/login_screen.dart';
 import '../auth/register_screen.dart';
@@ -39,11 +41,18 @@ class _HomeScreenState extends State<HomeScreen> {
 
   TaxonomyMainCategory? _searchCategory;
   LocationCounty? _searchCounty;
+  final ScrollController _scrollController = ScrollController();
 
   @override
   void initState() {
     super.initState();
     _load();
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
   }
 
   Future<void> _load() async {
@@ -111,7 +120,11 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               body: RefreshIndicator(
                 onRefresh: _load,
-                child: ListView(
+                child: Scrollbar(
+                  controller: _scrollController,
+                  thumbVisibility: true,
+                  child: ListView(
+                  controller: _scrollController,
                   padding: EdgeInsets.zero,
                   children: [
                     _Hero(
@@ -128,9 +141,11 @@ class _HomeScreenState extends State<HomeScreen> {
                     _CategoriesSection(categories: _categories),
                     const _ClosingCta(),
                   ],
+                  ),
                 ),
               ),
             ),
+            Positioned(bottom: 84, right: 16, child: ScrollToTopButton(controller: _scrollController)),
             const Positioned(bottom: 16, right: 16, child: WirraLiveChatButton()),
           ],
         );
@@ -302,19 +317,19 @@ class _Hero extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                DropdownButtonFormField<TaxonomyMainCategory>(
+                SearchableDropdownField<TaxonomyMainCategory>(
+                  label: 'Any service category',
                   initialValue: searchCategory,
-                  isExpanded: true,
-                  decoration: const InputDecoration(labelText: 'Any service category'),
-                  items: categories.map((c) => DropdownMenuItem(value: c, child: Text(c.name))).toList(),
+                  items: categories,
+                  itemLabel: (c) => c.name,
                   onChanged: onCategoryChanged,
                 ),
                 const SizedBox(height: 12),
-                DropdownButtonFormField<LocationCounty>(
+                SearchableDropdownField<LocationCounty>(
+                  label: 'Any location',
                   initialValue: searchCounty,
-                  isExpanded: true,
-                  decoration: const InputDecoration(labelText: 'Any location'),
-                  items: counties.map((c) => DropdownMenuItem(value: c, child: Text(c.name))).toList(),
+                  items: counties,
+                  itemLabel: (c) => c.name,
                   onChanged: onCountyChanged,
                 ),
                 const SizedBox(height: 12),

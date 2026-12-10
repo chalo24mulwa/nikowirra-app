@@ -4,6 +4,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../core/api_exception.dart';
 import '../../core/theme.dart';
 import '../../shared/widgets/load_error_view.dart';
+import '../../shared/widgets/wirra_app_bar.dart';
 import '../../shared/widgets/wirra_button.dart';
 import '../../shared/widgets/wirra_card.dart';
 import '../wallet/wallet_repository.dart';
@@ -139,8 +140,8 @@ class MyHiringRequestsScreenState extends State<MyHiringRequestsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('My Hiring Requests'),
+      appBar: WirraAppBar(
+        title: 'My Hiring Requests',
         actions: [
           IconButton(onPressed: _openHire, icon: const Icon(LucideIcons.userPlus), tooltip: 'Hire workers'),
         ],

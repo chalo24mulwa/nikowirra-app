@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../shared/widgets/load_error_view.dart';
+import '../../shared/widgets/wirra_app_bar.dart';
 import '../../shared/widgets/wirra_card.dart';
 import 'county_screen.dart';
 import 'locations_repository.dart';
@@ -51,7 +52,7 @@ class _LocationsScreenState extends State<LocationsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Browse by Location')),
+      appBar: const WirraAppBar(title: 'Browse by Location'),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : _loadError

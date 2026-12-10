@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../core/theme.dart';
+import '../../shared/widgets/wirra_app_bar.dart';
 import '../search/models.dart';
 import '../search/widgets/professional_results_list.dart';
 import 'models.dart';
@@ -17,7 +18,7 @@ class CountyScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text('${county.name} County')),
+      appBar: WirraAppBar(title: '${county.name} County'),
       body: Column(
         children: [
           if (county.towns.isNotEmpty)

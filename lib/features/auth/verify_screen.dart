@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../shared/widgets/branded_scaffold.dart';
+import '../../shared/widgets/wirra_button.dart';
 import '../dashboard/role_router.dart';
 import 'auth_controller.dart';
 import 'auth_exception.dart';
@@ -86,12 +87,7 @@ class _VerifyScreenState extends State<VerifyScreen> {
           if (_error != null) Text(_error!, style: const TextStyle(color: Colors.red)),
           if (_info != null) Text(_info!, style: const TextStyle(color: Colors.green)),
           const SizedBox(height: 8),
-          ElevatedButton(
-            onPressed: _loading ? null : _submit,
-            child: _loading
-                ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                : const Text('Verify'),
-          ),
+          WirraButton(label: 'Verify', expand: true, loading: _loading, onPressed: _submit),
           const SizedBox(height: 8),
           TextButton(
             onPressed: _resending ? null : _resend,

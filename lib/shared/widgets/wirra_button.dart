@@ -17,6 +17,7 @@ class WirraButton extends StatelessWidget {
   final WirraButtonVariant variant;
   final IconData? icon;
   final bool expand;
+  final bool loading;
 
   const WirraButton({
     super.key,
@@ -25,18 +26,26 @@ class WirraButton extends StatelessWidget {
     this.variant = WirraButtonVariant.primary,
     this.icon,
     this.expand = false,
+    this.loading = false,
   });
 
   @override
   Widget build(BuildContext context) {
-    final content = Row(
-      mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        if (icon != null) ...[Icon(icon, size: 16, color: _foreground), const SizedBox(width: 8)],
-        Text(label, style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14, color: _foreground)),
-      ],
-    );
+    final onPressed = loading ? null : this.onPressed;
+    final content = loading
+        ? SizedBox(
+            height: 18,
+            width: 18,
+            child: CircularProgressIndicator(strokeWidth: 2, color: _foreground),
+          )
+        : Row(
+            mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              if (icon != null) ...[Icon(icon, size: 16, color: _foreground), const SizedBox(width: 8)],
+              Text(label, style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14, color: _foreground)),
+            ],
+          );
 
     final button = switch (variant) {
       WirraButtonVariant.primary => Material(

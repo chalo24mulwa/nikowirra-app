@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../features/dashboard/role_router.dart';
+import 'wirra_app_bar.dart';
 
 /// Shared app-bar + logout action for every role's dashboard shell.
 /// Optionally wraps the Scaffold in a DefaultTabController when [tabCount]
@@ -25,8 +26,8 @@ class DashboardScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scaffold = Scaffold(
-      appBar: AppBar(
-        title: Text(title),
+      appBar: WirraAppBar(
+        title: title,
         actions: [
           ...?actions,
           IconButton(

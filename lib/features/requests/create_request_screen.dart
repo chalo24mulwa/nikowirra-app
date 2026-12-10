@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import '../../core/api_exception.dart';
 import '../../core/constants.dart';
 import '../../core/upload_repository.dart';
+import '../../shared/widgets/searchable_dropdown_field.dart';
+import '../../shared/widgets/wirra_app_bar.dart';
 import 'models.dart';
 import 'requests_repository.dart';
 
@@ -90,7 +92,7 @@ class _CreateRequestScreenState extends State<CreateRequestScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('New service request')),
+      appBar: const WirraAppBar(title: 'New service request'),
       body: _loadingCategories
           ? const Center(child: CircularProgressIndicator())
           : SingleChildScrollView(
@@ -100,20 +102,20 @@ class _CreateRequestScreenState extends State<CreateRequestScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    DropdownButtonFormField<String>(
+                    SearchableDropdownField<String>(
+                      label: 'Service category',
                       initialValue: _categoryId,
-                      decoration: const InputDecoration(labelText: 'Service category'),
-                      items: _categories
-                          .map((c) => DropdownMenuItem(value: c.id, child: Text(c.name)))
-                          .toList(),
+                      items: _categories.map((c) => c.id).toList(),
+                      itemLabel: (id) => _categories.firstWhere((c) => c.id == id).name,
                       onChanged: (v) => setState(() => _categoryId = v),
                       validator: (v) => v == null ? 'Choose a category' : null,
                     ),
                     const SizedBox(height: 16),
-                    DropdownButtonFormField<String>(
+                    SearchableDropdownField<String>(
+                      label: 'County',
                       initialValue: _county,
-                      decoration: const InputDecoration(labelText: 'County'),
-                      items: kKenyaCounties.map((c) => DropdownMenuItem(value: c, child: Text(c))).toList(),
+                      items: kKenyaCounties,
+                      itemLabel: (c) => c,
                       onChanged: (v) => setState(() => _county = v ?? _county),
                     ),
                     const SizedBox(height: 16),

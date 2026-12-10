@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../core/theme.dart';
 import '../../shared/widgets/load_error_view.dart';
+import '../../shared/widgets/wirra_app_bar.dart';
 import '../../shared/widgets/wirra_button.dart';
 import '../../shared/widgets/wirra_card.dart';
 import '../../shared/widgets/wirra_status_pill.dart';
@@ -104,8 +105,8 @@ class _WorkersScreenState extends State<WorkersScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Your workers'),
+      appBar: WirraAppBar(
+        title: 'Your workers',
         actions: [
           IconButton(onPressed: _openAdd, icon: const Icon(LucideIcons.userPlus), tooltip: 'Add worker'),
         ],

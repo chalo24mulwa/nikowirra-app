@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../core/theme.dart';
 import '../../shared/widgets/load_error_view.dart';
+import '../../shared/widgets/wirra_app_bar.dart';
 import '../search/widgets/professional_result_tile.dart';
 import 'models.dart';
 import 'saved_professionals_repository.dart';
@@ -69,7 +70,7 @@ class SavedProfessionalsScreenState extends State<SavedProfessionalsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Saved Professionals')),
+      appBar: const WirraAppBar(title: 'Saved Professionals'),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : _loadError

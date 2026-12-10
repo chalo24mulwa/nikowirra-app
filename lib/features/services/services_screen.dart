@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../shared/widgets/load_error_view.dart';
+import '../../shared/widgets/wirra_app_bar.dart';
 import '../../shared/widgets/wirra_card.dart';
 import 'models.dart';
 import 'services_repository.dart';
@@ -52,7 +53,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Services')),
+      appBar: const WirraAppBar(title: 'Services'),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : _loadError

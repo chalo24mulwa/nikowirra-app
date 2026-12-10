@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import '../../shared/widgets/wirra_app_bar.dart';
 import '../../shared/widgets/wirra_button.dart';
 import '../../shared/widgets/wirra_card.dart';
 import '../search/find_professionals_screen.dart';
@@ -17,7 +18,7 @@ class ProfessionsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final professions = subcategory.professions;
     return Scaffold(
-      appBar: AppBar(title: Text(subcategory.name)),
+      appBar: WirraAppBar(title: subcategory.name),
       body: professions.isEmpty
           ? const Center(child: Text('No professions yet.'))
           : ListView.builder(

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../features/dashboard/role_router.dart';
 import 'wirra_live_chat_button.dart';
 
 /// Common layout for auth screens: logo header + centered card, matching
@@ -23,7 +24,11 @@ class BrandedScaffold extends StatelessWidget {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Image.asset('assets/logo.png', height: 48),
+                      InkWell(
+                        borderRadius: BorderRadius.circular(8),
+                        onTap: () => goHome(context),
+                        child: Image.asset('assets/logo.png', height: 48),
+                      ),
                       const SizedBox(height: 32),
                       Text(title, style: Theme.of(context).textTheme.headlineSmall),
                       const SizedBox(height: 16),

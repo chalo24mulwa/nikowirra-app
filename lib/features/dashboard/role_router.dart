@@ -19,6 +19,12 @@ void goToDashboard(BuildContext context) {
   );
 }
 
+/// Pops back to HomeScreen at the base of the stack — used by the WIRRA
+/// logo in WirraAppBar so tapping it from anywhere returns to the homepage.
+void goHome(BuildContext context) {
+  Navigator.of(context).popUntil((route) => route.isFirst);
+}
+
 /// Logs out, then pops back to HomeScreen at the base of the stack — the
 /// dashboard (and anything pushed on top of it) is reached via a pushed
 /// route, not the app root, so logging out needs to navigate there itself

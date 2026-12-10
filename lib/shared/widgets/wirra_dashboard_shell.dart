@@ -2,16 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../core/theme.dart';
 import '../../features/dashboard/role_router.dart';
+import 'wirra_app_bar.dart';
 import 'wirra_card.dart';
 import 'wirra_live_chat_button.dart';
 import 'wirra_nav_item.dart';
 
 /// Replaces the old TabBar-only DashboardScaffold with the website's actual
 /// dashboard layout (src/app/dashboard/layout.tsx): a fixed-width left
-/// sidebar with icon+label nav links above a width breakpoint, collapsing
-/// to a horizontally-scrollable single-row nav strip below it — so Android
-/// phones and Windows desktops each naturally get the same two layouts the
-/// website itself uses at those breakpoints.
+/// sidebar with icon+label nav links above a width breakpoint, collapsing to
+/// a collapsible drawer opened from an upper-left hamburger button below it
+/// — so Android phones and Windows desktops each naturally get the same two
+/// layouts the website itself uses at those breakpoints.
 const double kWirraSidebarBreakpoint = 900;
 
 class WirraDashboardShell extends StatefulWidget {
@@ -36,6 +37,7 @@ class WirraDashboardShell extends StatefulWidget {
 
 class _WirraDashboardShellState extends State<WirraDashboardShell> {
   late int _index = widget.initialIndex;
+  final _scaffoldKey = GlobalKey<ScaffoldState>();
 
   @override
   Widget build(BuildContext context) {
@@ -45,10 +47,11 @@ class _WirraDashboardShellState extends State<WirraDashboardShell> {
         return Stack(
           children: [
             Scaffold(
+              key: _scaffoldKey,
               appBar: wide
                   ? null
-                  : AppBar(
-                      title: Text('Hi, ${widget.userName.split(' ').first}'),
+                  : WirraAppBar(
+                      title: 'Hi, ${widget.userName.split(' ').first}',
                       actions: [
                         if (widget.headerAction != null) widget.headerAction!,
                         IconButton(
@@ -58,8 +61,18 @@ class _WirraDashboardShellState extends State<WirraDashboardShell> {
                         ),
                       ],
                     ),
+              drawer: wide
+                  ? null
+                  : Drawer(
+                      child: SafeArea(
+                        child: SingleChildScrollView(
+                          padding: const EdgeInsets.all(16),
+                          child: _sidebarContent(),
+                        ),
+                      ),
+                    ),
               body: SafeArea(
-                child: wide ? _wideLayout(context) : _narrowLayout(context),
+                child: wide ? _wideLayout(context) : widget.items[_index].builder(context),
               ),
             ),
             const Positioned(bottom: 16, right: 16, child: WirraLiveChatButton()),
@@ -90,28 +103,21 @@ class _WirraDashboardShellState extends State<WirraDashboardShell> {
     );
   }
 
-  Widget _narrowLayout(BuildContext context) {
-    return Column(
-      children: [
-        Container(
-          color: Colors.white,
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          child: SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: Row(children: [for (var i = 0; i < widget.items.length; i++) _navChip(i)]),
-          ),
-        ),
-        const Divider(height: 1),
-        Expanded(child: widget.items[_index].builder(context)),
-      ],
-    );
-  }
-
   Widget _sidebarContent() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        InkWell(
+          borderRadius: BorderRadius.circular(8),
+          onTap: () => goHome(context),
+          child: const Padding(
+            padding: EdgeInsets.only(bottom: 12),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Image(image: AssetImage('assets/logo.png'), height: 26),
+            ),
+          ),
+        ),
         Row(
           children: [
             Container(
@@ -167,7 +173,10 @@ class _WirraDashboardShellState extends State<WirraDashboardShell> {
         borderRadius: BorderRadius.circular(8),
         child: InkWell(
           borderRadius: BorderRadius.circular(8),
-          onTap: () => setState(() => _index = i),
+          onTap: () {
+            setState(() => _index = i);
+            _scaffoldKey.currentState?.closeDrawer();
+          },
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             child: Row(children: [
@@ -188,32 +197,4 @@ class _WirraDashboardShellState extends State<WirraDashboardShell> {
     );
   }
 
-  Widget _navChip(int i) {
-    final item = widget.items[i];
-    final selected = i == _index;
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4),
-      child: Material(
-        color: selected ? WirraColors.navyAlpha(0.08) : Colors.transparent,
-        borderRadius: BorderRadius.circular(999),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(999),
-          onTap: () => setState(() => _index = i),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Icon(item.icon, size: 15, color: selected ? WirraColors.navy : WirraColors.navyAlpha(0.6)),
-              const SizedBox(width: 6),
-              Text(item.label,
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w500,
-                    color: selected ? WirraColors.navy : WirraColors.navyAlpha(0.6),
-                  )),
-            ]),
-          ),
-        ),
-      ),
-    );
-  }
 }
