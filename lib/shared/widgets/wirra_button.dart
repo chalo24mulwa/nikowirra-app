@@ -39,16 +39,24 @@ class WirraButton extends StatelessWidget {
     );
 
     final button = switch (variant) {
-      WirraButtonVariant.primary => Ink(
-          decoration: BoxDecoration(
-            gradient: onPressed == null ? null : WirraColors.ctaGradient,
-            color: onPressed == null ? WirraColors.navy.withValues(alpha: 0.1) : null,
-            borderRadius: BorderRadius.circular(WirraSurface.pillRadius),
-          ),
-          child: InkWell(
-            onTap: onPressed,
-            borderRadius: BorderRadius.circular(WirraSurface.pillRadius),
-            child: Padding(padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14), child: content),
+      WirraButtonVariant.primary => Material(
+          // Ink only reliably paints its decoration when it can find a
+          // Material ancestor to paint onto — wrapping it here guarantees
+          // that regardless of how deeply this button ends up nested
+          // (e.g. inside a WirraCard inside a ListView), instead of
+          // silently losing its gradient when that search comes up short.
+          type: MaterialType.transparency,
+          child: Ink(
+            decoration: BoxDecoration(
+              gradient: onPressed == null ? null : WirraColors.ctaGradient,
+              color: onPressed == null ? WirraColors.navy.withValues(alpha: 0.1) : null,
+              borderRadius: BorderRadius.circular(WirraSurface.pillRadius),
+            ),
+            child: InkWell(
+              onTap: onPressed,
+              borderRadius: BorderRadius.circular(WirraSurface.pillRadius),
+              child: Padding(padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14), child: content),
+            ),
           ),
         ),
       WirraButtonVariant.outline => DecoratedBox(
