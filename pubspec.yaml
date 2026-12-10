@@ -86,7 +86,7 @@ msix_config:
   # This is the bundled msix-package test certificate's subject, not a NikoWirra-specific one.
   publisher: CN=Msix Testing, O=Msix Testing Corporation, S=Some-State, C=US
   identity_name: ke.co.wirra.nikowirra
-  msix_version: 1.0.0.0
+  msix_version: 1.1.2.0
   logo_path: assets/icon-1024.png
   capabilities: internetClient
 
