@@ -8,6 +8,7 @@ import '../affiliate/affiliate_screen.dart';
 import '../agency/agency_profile_screen.dart';
 import '../auth/session_user.dart';
 import '../bookings/bookings_screen.dart';
+import 'customer_overview_screen.dart';
 import '../hiring_requests/hire_workers_screen.dart';
 import '../hiring_requests/my_hiring_requests_screen.dart';
 import '../locations/locations_screen.dart';
@@ -103,6 +104,11 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
   Widget build(BuildContext context) {
     final isCompany = widget.user.accountKind == 'COMPANY';
     final items = <WirraNavItem>[
+      WirraNavItem(
+        label: 'Overview',
+        icon: LucideIcons.layoutDashboard,
+        builder: (_) => CustomerOverviewScreen(user: widget.user),
+      ),
       WirraNavItem(
         label: 'My Requests',
         icon: LucideIcons.clipboardList,
